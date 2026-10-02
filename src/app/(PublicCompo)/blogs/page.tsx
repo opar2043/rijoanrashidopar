@@ -1,12 +1,12 @@
 export const dynamic = "force-dynamic";
 import React from 'react'
-import BlogCard from '@/components/Public/BlogCard'
+import BlogGallery from '@/components/Public/BlogGallery'
 import { blogApi } from '@/service/blog'
 import { BLOGS } from '@/service/type';
 
 export default async function BlogsPage() {
   const blogsData: any = await blogApi.getBlogs();
-  const blogs = blogsData?.data?.blogs || [];
+  const blogs: BLOGS[] = blogsData?.data?.blogs || (Array.isArray(blogsData?.data) ? blogsData.data : []);
 
   return (
     <div className="min-h-screen py-24 px-6 md:px-12">
@@ -21,12 +21,8 @@ export default async function BlogsPage() {
           </p>
         </div>
 
-        {/* Blog Column List */}
-        <div className="grid grid-cols-1 gap-12">
-          {blogs.map((blog: BLOGS) => (
-            <BlogCard key={blog.id || (blog as any)._id} blog={blog} />
-          ))}
-        </div>
+        {/* Blog Cards — Grid / List toggle */}
+        <BlogGallery blogs={blogs} />
 
         {blogs.length === 0 && (
           <div className="py-24 text-center border border-white/5 bg-white/[0.02] rounded-sm">

@@ -1,3 +1,8 @@
+export type PROJECT_LINK = {
+  name: string;
+  url: string;
+};
+
 export type PROJECT = {
   id: string;
   name: string;
@@ -8,6 +13,20 @@ export type PROJECT = {
   plan: string;
   photo: string;
   tech: string[];
+  links?: PROJECT_LINK[];
+  createdAt?: string;
+};
+
+export type EXPERIENCE = {
+  _id?: string;
+  company: string;
+  position: string;
+  joinDate: string;
+  endDate: string;
+  workingNow: boolean;
+  details: string;
+  responsibilities?: string[] | string;
+  projectLinks?: PROJECT_LINK[] | string;
 };
 
 export type REVIEW = {

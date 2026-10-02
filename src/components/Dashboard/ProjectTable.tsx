@@ -1,17 +1,20 @@
 "use client"
 
-import React from 'react'
+import React, { useMemo } from 'react'
 import Link from "next/link";
 import { FaEdit, FaTrash, FaExternalLinkAlt } from "react-icons/fa";
 import { deleteProjectAction } from "@/actions/projectActions";
 import { toast } from "sonner";
 import { PROJECT } from '@/service/type';
+import { sortProjectsByNewest } from "@/lib/projects";
+import { parseLinks } from "@/lib/entries";
 
 interface ProjectTableProps {
     projects: PROJECT[]
 }
 
 const ProjectTable = ({ projects }: ProjectTableProps) => {
+    const sortedProjects = useMemo(() => sortProjectsByNewest(projects || []), [projects])
     
     const handleDelete = async (id: string) => {
         if (!confirm("Are you sure you want to delete this project?")) return;
@@ -41,7 +44,7 @@ const ProjectTable = ({ projects }: ProjectTableProps) => {
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
-                    {projects.map((proj, index) => (
+                    {sortedProjects.map((proj, index) => (
                         <tr key={proj.id || (proj as any)._id} className="hover:bg-white/[0.01] transition-colors group">
                             <td className="px-6 py-4">
                                 <span className="text-sm font-mono font-bold text-primary/80">
@@ -58,9 +61,18 @@ const ProjectTable = ({ projects }: ProjectTableProps) => {
                                 </div>
                             </td>
                             <td className="px-6 py-4">
-                                <a href={proj.project_link} target="_blank" className="text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-2 text-xs font-mono">
-                                    {proj.project_link} <FaExternalLinkAlt size={10} />
-                                </a>
+                                <div className="flex flex-col gap-1.5">
+                                    {proj.project_link && (
+                                        <a href={proj.project_link} target="_blank" className="text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-2 text-xs font-mono">
+                                            {proj.project_link} <FaExternalLinkAlt size={10} />
+                                        </a>
+                                    )}
+                                    {parseLinks(proj.links).map((link, i) => (
+                                        <a key={i} href={link.url} target="_blank" className="text-secondary hover:text-blue-300 transition-colors flex items-center gap-2 text-[11px] font-mono">
+                                            {link.name} <FaExternalLinkAlt size={9} />
+                                        </a>
+                                    ))}
+                                </div>
                             </td>
                             <td className="px-6 py-4 text-right">
                                 <div className="flex justify-end gap-3">

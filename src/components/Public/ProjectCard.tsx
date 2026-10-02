@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { FaGithub, FaLink, FaArrowRight } from "react-icons/fa";
 import { PROJECT } from "@/service/type";
+import { parseLinks, normalizeUrl } from "@/lib/entries";
 import Link from "next/link";
 
 interface ProjectCardProps {
@@ -13,6 +14,7 @@ interface ProjectCardProps {
 
 const ProjectCard = ({ project, index = 0 }: ProjectCardProps) => {
   const projectId = project.id || (project as any)._id;
+  const projectLinks = parseLinks(project.links);
 
   return (
     <motion.article
@@ -102,6 +104,29 @@ const ProjectCard = ({ project, index = 0 }: ProjectCardProps) => {
             </span>
           )}
         </div>
+
+        {/* Extra project links (added via dashboard) */}
+        {projectLinks.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {projectLinks.slice(0, 3).map((link, i) => (
+              <a
+                key={i}
+                href={normalizeUrl(link.url)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="relative z-20 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-secondary/80 hover:text-primary border border-white/5 hover:border-primary/30 bg-white/3 px-2 py-1 rounded-sm transition-colors"
+              >
+                {link.name} <FaLink size={8} />
+              </a>
+            ))}
+            {projectLinks.length > 3 && (
+              <span className="text-[10px] font-bold uppercase tracking-widest text-secondary/60 bg-white/3 px-2 py-1 rounded-sm border border-white/5">
+                +{projectLinks.length - 3}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Subtle bottom accent line on hover */}

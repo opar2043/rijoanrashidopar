@@ -1,10 +1,12 @@
 import { projectApi } from "@/service/projects"
-import { FaGithub, FaLink, FaChevronLeft, FaCode, FaRocket, FaLayerGroup } from "react-icons/fa"
+import { FaGithub, FaLink, FaChevronLeft, FaCode, FaRocket, FaLayerGroup, FaExternalLinkAlt } from "react-icons/fa"
+import { parseLinks, normalizeUrl } from "@/lib/entries"
 import Link from "next/link"
 
 export default async function ProjectDetailsPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
     const project = await projectApi.getProjectById(id)
+    const projectLinks = parseLinks(project?.links)
 
     if (!project) {
         return (
@@ -74,6 +76,27 @@ export default async function ProjectDetailsPage({ params }: { params: Promise<{
                         </div>
                     </div>
                 </div>
+
+                {/* Project Links */}
+                {projectLinks.length > 0 && (
+                    <div className="space-y-6 pt-12 border-t border-white/5">
+                        <p className="text-primary text-[11px] uppercase tracking-[5px] font-black">Related Links</p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {projectLinks.map((link, i) => (
+                                <a
+                                    key={i}
+                                    href={normalizeUrl(link.url)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="group flex items-center justify-between gap-4 bg-white/[0.02] border border-white/5 hover:border-primary/40 hover:bg-white/[0.04] px-5 py-4 rounded-sm transition-all duration-300"
+                                >
+                                    <span className="text-sm font-black text-white uppercase tracking-wide truncate">{link.name}</span>
+                                    <FaExternalLinkAlt size={12} className="text-secondary/50 group-hover:text-primary transition-colors shrink-0" />
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+                )}
 
                 {/* Detailed Sections */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12 border-t border-white/5">

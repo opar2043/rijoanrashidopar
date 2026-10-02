@@ -1,5 +1,7 @@
 import React from 'react';
 import api from "@/service/api";
+import { EXPERIENCE } from "@/service/type";
+import ExperienceDetails from "./ExperienceDetails";
 
 async function getExperiences() {
   try {
@@ -29,7 +31,7 @@ export default async function PublicExperience() {
         </div>
 
         <div className="relative border-l border-white/10 ml-4 md:ml-6 space-y-10">
-        {experiences.map((exp: any, index: number) => (
+        {experiences.map((exp: EXPERIENCE, index: number) => (
           <div key={exp._id || index} className="relative pl-6 md:pl-12 group">
             {/* Timeline Dot */}
             <div className="absolute -left-[5px] top-4 w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-black/50 group-hover:scale-150 transition-transform duration-500 shadow-[0_0_10px_rgba(253,49,107,0.5)]" />
@@ -51,6 +53,7 @@ export default async function PublicExperience() {
               <p className=" text-secondary leading-relaxed whitespace-pre-wrap group-hover:text-white/70 transition-colors">
                 {exp.details}
               </p>
+              <ExperienceDetails experience={exp} />
             </div>
           </div>
         ))}

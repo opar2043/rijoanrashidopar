@@ -3,11 +3,12 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { FaPlus, FaGithub, FaLink, FaImage, FaCode, FaRocket } from "react-icons/fa";
+import { FaPlus, FaGithub, FaLink, FaImage, FaCode, FaRocket, FaExternalLinkAlt } from "react-icons/fa";
 import { toast } from "sonner";
 import api from "@/service/api";
 import { PROJECT } from "@/service/type";
 import { createProjectAction } from "@/actions/projectActions";
+import { parseLinks, normalizeUrl } from "@/lib/entries";
 
 const AddProjects = () => {
   const [projectData, setProjectData] = useState({
@@ -17,6 +18,7 @@ const AddProjects = () => {
     project_link: "",
     plan: "",
     tech: [] as string[],
+    links: "",
   });
   const [techInput, setTechInput] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
@@ -81,6 +83,11 @@ const AddProjects = () => {
       plan: projectData.plan || "This is my client project. I do not have any Plan.",
       photo: photoUrl,
       tech: projectData.tech,
+      links: parseLinks(projectData.links).map(link => ({
+        ...link,
+        url: normalizeUrl(link.url),
+      })),
+      createdAt: new Date().toISOString(),
     };
     
       const toastId = toast.loading("Creating project...");
@@ -101,6 +108,7 @@ const AddProjects = () => {
           project_link: "",
           plan: "",
           tech: [],
+          links: "",
         });
         setPhotoUrl("");
         router.push("/dashboard/projects");
@@ -274,6 +282,46 @@ const AddProjects = () => {
               </motion.div>
             ))}
           </div>
+        </div>
+
+        {/* Project Links — multiple "Name | url" entries */}
+        <div className="space-y-4">
+          <label className="text-sm font-black uppercase tracking-[0.15em] text-blue-500 ml-1">Project Links</label>
+          <div className="relative group">
+            <textarea
+              rows={4}
+              placeholder={"E-Shop Dashboard | https://github.com/user/e-shop\nClient Portal | https://portal.vercel.app"}
+              className="w-full bg-[#0A0A0A] border border-white/5 rounded-sm px-6 py-5 text-white placeholder:text-secondary/20 focus:outline-none focus:border-blue-600/50 transition-all duration-300 resize-none font-mono text-xs leading-relaxed"
+              value={projectData.links}
+              onChange={(e) => setProjectData({...projectData, links: e.target.value})}
+            />
+            <FaLink className="absolute right-6 top-6 w-4 h-4 text-secondary/20 group-focus-within:text-blue-600 transition-colors pointer-events-none" />
+          </div>
+          <p className="text-[11px] text-secondary/60 font-mono">
+            One project per line as <span className="text-white/70">Name | https://...</span>. Add as many as you need — each is shown on the public site with its name.
+          </p>
+
+          {parseLinks(projectData.links).length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-2">
+              {parseLinks(projectData.links).map((link, index) => (
+                <div
+                  key={index}
+                  className="flex items-center gap-3 bg-blue-600/5 border border-blue-500/20 px-4 py-2 rounded-sm"
+                >
+                  <span className="text-sm font-bold text-blue-400 uppercase tracking-wider">{link.name}</span>
+                  <a
+                    href={normalizeUrl(link.url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-400/60 hover:text-blue-400 transition-colors"
+                    aria-label={`Open ${link.name}`}
+                  >
+                    <FaExternalLinkAlt size={12} />
+                  </a>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Submit */}
