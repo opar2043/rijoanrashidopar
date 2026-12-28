@@ -1,94 +1,95 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import ProjectCard from "./ProjectCard";
-import { PROJECT } from "@/service/type";
+import type { PROJECT } from "@/service/type";
+import { EASE_OUT_EXPO } from "@/components/motion/Reveal";
 
 interface ProjectGalleryProps {
   projects: PROJECT[];
+  /** Show at most this many cards. */
   limit?: number;
+  /** Hide the filter chips (e.g. on the home page). */
+  showFilters?: boolean;
 }
 
-const ProjectGallery = ({ projects, limit }: ProjectGalleryProps) => {
-  const [activeFilter, setActiveFilter] = useState("All");
+/** Filter chips + 3 / 2 / 1 column grid. Projects arrive already sorted by the server. */
+const ProjectGallery = ({ projects, limit, showFilters = true }: ProjectGalleryProps) => {
+  const [active, setActive] = useState("all");
 
-  // Get all unique tech tags for the filter bar
   const categories = useMemo(() => {
-    const tags = new Set<string>();
-    projects.forEach(p => p.tech?.forEach(t => tags.add(t)));
-    // Filter to common ones if too many, or just keep top categories
-    const topCategories = ["All", "React", "Next js", "Prisma", "Mongo db", "TypeScript", "Express js"];
-    return topCategories.filter(cat => cat === "All" || Array.from(tags).some(t => t.toLowerCase().includes(cat.toLowerCase())));
+    const map = new Map<string, { slug: string; name: string; count: number }>();
+    projects.forEach((p) => {
+      if (!p.categorySlug) return;
+      const entry = map.get(p.categorySlug) || { slug: p.categorySlug, name: p.category, count: 0 };
+      entry.count += 1;
+      map.set(p.categorySlug, entry);
+    });
+    return [{ slug: "all", name: "All", count: projects.length }, ...map.values()];
   }, [projects]);
 
-  const filteredAndSortedProjects = useMemo(() => {
-    let result = [...projects];
-
-    // Filter
-    if (activeFilter !== "All") {
-      result = result.filter(p => 
-        p.tech?.some(t => t.toLowerCase().includes(activeFilter.toLowerCase()))
-      );
-    }
-
-    // Sort by tech stack size descending (Best projects first)
-    result.sort((a, b) => (b.tech?.length || 0) - (a.tech?.length || 0));
-
-    // Limit if needed
-    if (limit) {
-      return result.slice(0, limit);
-    }
-    return result;
-  }, [projects, activeFilter, limit]);
+  const visible = useMemo(() => {
+    const list = active === "all" ? projects : projects.filter((p) => p.categorySlug === active);
+    return limit ? list.slice(0, limit) : list;
+  }, [projects, active, limit]);
 
   return (
-    <div className="space-y-12">
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-3 md:gap-5 justify-center md:justify-start">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setActiveFilter(cat)}
-            className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-300 border ${
-              activeFilter === cat
-                ? "bg-primary border-primary text-white shadow-lg shadow-primary/20"
-                : "bg-white/5 border-white/5 text-secondary hover:border-primary/40 hover:text-white"
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
+    <div className="space-y-10">
+      {showFilters && categories.length > 2 && (
+        <div role="tablist" aria-label="Filter projects" className="flex flex-wrap items-center justify-center gap-2">
+          {categories.map((cat) => {
+            const selected = active === cat.slug;
+            return (
+              <button
+                key={cat.slug}
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActive(cat.slug)}
+                className={`relative h-10 rounded-full border px-4 text-sm transition-colors duration-300 ${
+                  selected
+                    ? "border-transparent text-primary-foreground"
+                    : "border-border bg-soft text-muted-text hover:border-border-strong hover:text-text"
+                }`}
+              >
+                {selected && (
+                  <motion.span
+                    layoutId="project-filter"
+                    transition={{ type: "spring", stiffness: 400, damping: 34 }}
+                    className="absolute inset-0 rounded-full bg-primary"
+                  />
+                )}
+                <span className="relative">
+                  {cat.name} <span className={selected ? "opacity-60" : "text-faint"}>{cat.count}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      {/* Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+      <motion.div layout className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout" initial={false}>
-          {filteredAndSortedProjects.map((project, i) => (
+          {visible.map((project, i) => (
             <motion.div
               layout
-              key={project.id || (project as any)._id}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              key={project.id}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.6, delay: (i % 3) * 0.08, ease: EASE_OUT_EXPO }}
             >
-              <ProjectCard project={project} index={i} />
+              <ProjectCard project={project} />
             </motion.div>
           ))}
         </AnimatePresence>
-      </div>
+      </motion.div>
 
-      {filteredAndSortedProjects.length === 0 && (
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="py-24 text-center border border-white/5 bg-white/2 rounded-sm"
-        >
-          <p className="text-secondary text-xs font-black uppercase tracking-[0.5em] opacity-30">
-            No projects found for "{activeFilter}"
-          </p>
-        </motion.div>
+      {visible.length === 0 && (
+        <div className="rounded-2xl border border-border bg-elevated py-20 text-center text-[15px] text-muted-text">
+          No projects to show yet.
+        </div>
       )}
     </div>
   );

@@ -2,6 +2,9 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import SectionHeading from "@/components/motion/SectionHeading";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
+import SpotlightCard from "@/components/motion/SpotlightCard";
 import { Typewriter } from "react-simple-typewriter";
 import {
   FaCode,
@@ -44,16 +47,16 @@ const SkillBadge = ({
   color?: string;
 }) => (
   <motion.div
-    whileHover={{ y: -5, scale: 1.05 }}
-    className="flex items-center gap-2 bg-white/[0.02] border border-white/5 px-4 py-2 rounded-lg shadow-md hover:shadow-primary/5 transition-all group"
+    whileHover={{ y: -3 }}
+    className="flex items-center gap-2 bg-soft border border-border px-4 py-2 rounded-full hover:border-primary/40 transition-colors group"
   >
     <Icon
       className={
-        color || "text-gray-400 group-hover:text-[#FF014F] transition-colors"
+        color || "text-gray-400 group-hover:text-primary transition-colors"
       }
       size={16}
     />
-    <span className="text-gray-300 text-sm font-medium">{name}</span>
+    <span className="text-muted-text group-hover:text-text text-sm transition-colors">{name}</span>
   </motion.div>
 );
 
@@ -82,50 +85,27 @@ const softSkills = [
   return (
     <section
       id="about"
-      className="py-16 space-y-16 w-full max-w-7xl md:w-11/12 mx-auto bg-transparent text-white relative"
+      className="py-24 w-full max-w-[1200px] mx-auto bg-transparent text-text relative"
     >
       <div className="max-w-7xl mx-auto px-6  relative z-10">
-        {/* Modern Compact Header */}
-        <div className="flex flex-col md:flex-row items-end justify-between gap-4 mb-16 border-b border-white/10 pb-8">
-          <div>
-            <motion.h2
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              className="text-primary text-xs uppercase tracking-[5px] font-bold mb-2"
-            >
-              01. Discovery
-            </motion.h2>
-            <motion.h3
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1 }}
-              className="text-4xl md:text-5xl font-black tracking-tighter"
-            >
-              ABOUT <span className="text-primary">ME</span>
-            </motion.h3>
-          </div>
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            className="text-secondary text-sm md:max-w-xs text-right italic font-medium"
-          >
-            "Turning complex problems into elegant digital solutions."
-          </motion.p>
-        </div>
+        <SectionHeading
+          eyebrow="About me"
+          title="Turning complex problems into"
+          focus="elegant solutions"
+          description="A little about who I am, what I build, and the tools I reach for."
+          className="mb-16 border-b border-border pb-10"
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
           {/* Left Column: Bio & Roles */}
           <div className="lg:col-span-7 space-y-12">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              className="space-y-6"
-            >
-              <h4 className="text-2xl md:text-3xl font-bold leading-tight">
+            <Reveal className="space-y-6">
+              <h4 className="text-2xl md:text-3xl font-light leading-tight tracking-[-0.02em]">
                 I am a passionate <br />
-                <span className="text-primary text-4xl md:text-5xl font-black">
+                <span className="text-accent-gradient italic text-4xl md:text-5xl font-normal">
                   <Typewriter
                     words={[
+                      "Software Engineer",
                       "Fullstack Developer",
                       "WordPress Expert",
                       "Backend Architect",
@@ -141,37 +121,45 @@ const softSkills = [
               </h4>
 
               <div className="relative">
-                <p className="text-secondary text-lg md:text-xl leading-relaxed font-medium">
+                <p className="text-muted-text text-[17px] leading-relaxed">
                   I am a passionate Fullstack Developer (React / Next Js), eager
                   to expand my expertise in full-stack development. With a
                   strong foundation in web & App development, I am continuously
                   growing my knowledge and actively making my mark in the IT
                   field.
                 </p>
-                <div className="absolute -left-6 top-0 w-1 h-full bg-gradient-to-b from-primary to-transparent rounded-full opacity-50" />
+                <motion.div
+                  initial={{ scaleY: 0 }}
+                  whileInView={{ scaleY: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+                  className="absolute -left-6 top-0 w-px h-full origin-top bg-gradient-to-b from-primary to-transparent"
+                />
               </div>
-            </motion.div>
+            </Reveal>
 
             {/* Tech Stack Grid */}
             <div className="space-y-6">
               <div className="flex items-center gap-3">
                 <FaCode className="text-primary" />
-                <h5 className="text-sm uppercase tracking-widest font-bold text-secondary">
+                <h5 className="text-sm font-medium text-muted-text">
                   Technical Skills
                 </h5>
               </div>
-              <div className="flex flex-wrap gap-3">
+              <Stagger stagger={0.05} className="flex flex-wrap gap-3">
                 {techSkills.map((skill, i) => (
-                  <SkillBadge key={i} {...skill} />
+                  <StaggerItem key={i}>
+                    <SkillBadge {...skill} />
+                  </StaggerItem>
                 ))}
-              </div>
+              </Stagger>
             </div>
 
             {/* Soft Skills */}
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 <FaLightbulb className="text-primary" />
-                <h5 className="text-sm uppercase tracking-widest font-bold text-secondary">
+                <h5 className="text-sm font-medium text-muted-text">
                   Soft Skills
                 </h5>
               </div>
@@ -179,7 +167,7 @@ const softSkills = [
                 {softSkills.map((skill, i) => (
                   <span
                     key={i}
-                    className="px-5 py-2 bg-primary/5 border border-primary/10 text-white text-xs font-bold rounded-full shadow-md shadow-primary/2"
+                    className="px-4 py-1.5 bg-primary/[0.06] border border-primary/20 text-accent-text text-xs font-medium rounded-full"
                   >
                     {skill}
                   </span>
@@ -192,42 +180,43 @@ const softSkills = [
           <div className="lg:col-span-5 space-y-8">
             {/* Minimalist Profile Frame */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              className="relative aspect-square md:aspect-video lg:aspect-[4/3] rounded-2xl overflow-hidden glass-card group shadow-xl"
+              initial={{ clipPath: "inset(12% 12% 12% 12% round 16px)", opacity: 0 }}
+              whileInView={{ clipPath: "inset(0% 0% 0% 0% round 16px)", opacity: 1 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+              className="relative aspect-square md:aspect-video lg:aspect-[4/3] rounded-2xl overflow-hidden glass-card p-2 group shadow-xl"
             >
               <img
                 src="https://i.ibb.co.com/tTCK1qPh/oparimg-1.jpg"
                 alt="Rijoan Rashid"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover rounded-xl group-hover:scale-[1.03] transition-transform duration-700 ease-out-expo"
               />
             </motion.div>
 
             {/* Quick Info Grid - More Compact */}
-            <div className="grid grid-cols-2 gap-3">
+            <Stagger className="grid grid-cols-2 gap-3">
               {[
                 { icon: FaUserAlt, label: "Name", val: "Rijoan Rashid" },
                 { icon: FaGlobe, label: "From", val: "Bangladesh" },
                 { icon: FaGraduationCap, label: "Study", val: "B.Sc in CS" },
                 { icon: FaCalendarAlt, label: "Age", val: `${age} Years` },
               ].map((item, i) => (
-                <div
-                  key={i}
-                  className="glass-card p-3 hover:border-primary/40 transition-all group  bg-gradient-to-tr from-primary/10 to-transparent rounded-xl hover:bg-[#FF014F]/25 duration-100"
-                >
+                <StaggerItem key={i}>
+                <SpotlightCard className="glass-card p-4 rounded-xl group hover:border-primary/30">
                   <item.icon
                     className="text-primary mb-2 transition-transform group-hover:scale-110"
                     size={18}
                   />
-                  <p className="text-[11px] text-secondary/60 uppercase font-bold tracking-widest mb-1">
+                  <p className="text-xs text-faint mb-1">
                     {item.label}
                   </p>
-                  <p className="text-sm text-white font-bold truncate">
+                  <p className="text-sm text-text font-medium truncate">
                     {item.val}
                   </p>
-                </div>
+                </SpotlightCard>
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
           </div>
         </div>
       </div>

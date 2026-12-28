@@ -65,7 +65,7 @@ export default function SocialSetting() {
 
   if (loading) {
     return (
-      <div className="animate-pulse space-y-4 bg-[#0E0F12] border border-white/5 p-6 rounded-sm">
+      <div className="animate-pulse space-y-4 bg-elevated border border-white/5 p-6 rounded-sm">
         <div className="h-6 bg-white/10 rounded w-1/4"></div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[...Array(4)].map((_, i) => (
@@ -77,7 +77,7 @@ export default function SocialSetting() {
   }
 
   return (
-    <div className="bg-[#0E0F12] border border-white/5 p-6 rounded-sm space-y-6">
+    <div className="bg-elevated border border-white/5 p-6 rounded-sm space-y-6">
       <div className="space-y-1">
         <h2 className="text-xl font-bold text-white flex items-center gap-2">
           <FaShareAlt className="text-primary" /> Social Media Links
@@ -110,7 +110,7 @@ export default function SocialSetting() {
       <button
         onClick={handleSave}
         disabled={saving}
-        className="bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-sm font-black uppercase tracking-widest text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+        className="bg-primary hover:bg-primary-hover text-primary-foreground px-6 py-3 rounded-sm font-black uppercase tracking-widest text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-50 hover:text-primary-foreground"
       >
         <FaSave /> {saving ? "Saving..." : "Save Social Links"}
       </button>

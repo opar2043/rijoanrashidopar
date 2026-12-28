@@ -2,6 +2,11 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/*
+ * Rijoan Rashid Opar — design tokens.
+ * The single source of truth for these values is /design.md. Change both together.
+ */
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -10,6 +15,19 @@
   --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
+
+  /* Brand tokens (design.md §2) */
+  --color-bg: var(--bg);
+  --color-elevated: var(--bg-elevated);
+  --color-soft: var(--bg-soft);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-muted-text: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -46,97 +64,119 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Motion (design.md §7) */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-fade-up: fade-up 600ms var(--ease-out-expo) both;
+  --animate-twinkle: twinkle 3.2s ease-in-out infinite;
+  --animate-arc-breathe: arc-breathe 9s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-marquee-reverse: marquee-reverse 40s linear infinite;
+  --animate-shine: shine 2.4s var(--ease-out-expo) infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-ping-soft: ping-soft 2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-:root {
-  --background: #0f1115;
-  --foreground: #ffffff;
-  --surface: #212428;
-  --surface-hover: #2a2e33;
-  --primary: #fd316b;
-  --primary-hover: #ff5c8a;
-  --secondary: #a0a0a0;
-  --accent: #fd316b;
+/* ---------- Dark (the only shipped theme) ---------- */
+:root,
+html[data-theme="dark"] {
+  --bg: #08080c;
+  --bg-elevated: #0e0e14;
+  --bg-soft: #15151d;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.62);
+  --text-faint: rgba(255, 255, 255, 0.38);
+  --accent-lime: #c6f432;
+  --accent-soft: #e4ff9a;
+  --accent-ink: #0b0f02;
+  --accent-text: #c6f432;
 
-  --card: #212428;
-  --card-foreground: #ffffff;
-  --popover: #212428;
-  --popover-foreground: #ffffff;
-  --primary-foreground: #ffffff;
-  --secondary-foreground: #0f1115;
-  --muted: #212428;
-  --muted-foreground: #a0a0a0;
-  --accent-foreground: #ffffff;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: rgba(255, 255, 255, 0.1);
+  --accent-gradient: linear-gradient(90deg, #e4ff9a 0%, #c6f432 100%);
+  --glow: radial-gradient(
+    ellipse at center,
+    rgba(228, 255, 154, 0.12) 0%,
+    rgba(198, 244, 50, 0.04) 50%,
+    transparent 75%
+  );
+  --card-shimmer: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  --grain-opacity: 0.035;
+
+  /* shadcn / legacy aliases, mapped onto the brand tokens */
+  --background: var(--bg);
+  --foreground: var(--text);
+  --surface: var(--bg-elevated);
+  --surface-hover: var(--bg-soft);
+  --primary: var(--accent-lime);
+  --primary-hover: var(--accent-soft);
+  --primary-foreground: var(--accent-ink);
+  --secondary: var(--text-muted);
+  --secondary-foreground: var(--bg);
+  --accent: var(--accent-lime);
+  --accent-foreground: var(--accent-ink);
+  --card: var(--bg-elevated);
+  --card-foreground: var(--text);
+  --popover: var(--bg-elevated);
+  --popover-foreground: var(--text);
+  --muted: var(--bg-soft);
+  --muted-foreground: var(--text-muted);
+  --destructive: oklch(0.637 0.237 25.331);
   --input: rgba(255, 255, 255, 0.05);
-  --ring: #ff3f74;
-  --radius: 0.75rem;
+  --ring: var(--accent-lime);
+  --radius: 0.5rem;
 
-  --blue-primary: #3b82f6;
-  --blue-glow: rgba(59, 130, 246, 0.5);
-  --dash-bg: #050505;
-  --dash-surface: rgba(15, 23, 42, 0.7);
-
-  --bg-gradient: radial-gradient(circle at 50% 50%, #0d0f12 0%, #050505 100%);
   --glass-bg: rgba(255, 255, 255, 0.02);
-  --glass-border: rgba(255, 255, 255, 0.04);
+  --glass-border: var(--border);
 }
 
-.dark {
-  --background: #050505;
-  --foreground: #ffffff;
+/*
+ * Light (Day) tokens: defined so components can be built against them,
+ * but no toggle ships yet (design.md §2.2).
+ */
+html[data-theme="light"] {
+  --bg: #fafaf7;
+  --bg-elevated: #ffffff;
+  --bg-soft: #f1f1ec;
+  --border: rgba(10, 10, 14, 0.1);
+  --border-strong: rgba(10, 10, 14, 0.18);
+  --text: #0b0b10;
+  --text-muted: rgba(11, 11, 16, 0.66);
+  --text-faint: rgba(11, 11, 16, 0.42);
+  --accent-soft: #5c7a00;
+  --accent-text: #5c7a00;
+  --accent-gradient: linear-gradient(90deg, #5c7a00 0%, #3e5400 100%);
+  --grain-opacity: 0.015;
 }
 
+/* The dashboard uses the same brand family (design.md §8). */
 .dashboard-theme {
-  --primary: #1447E6;
-  --primary-hover: #315df5;
-  --accent: #1447E6;
-  --ring: #1447E6;
-  --blue-primary: #1447E6;
+  --primary: var(--accent-lime);
+  --primary-hover: var(--accent-soft);
+  --accent: var(--accent-lime);
+  --ring: var(--accent-lime);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    @apply font-sans scroll-smooth;
+    color-scheme: dark;
+  }
   body {
-    @apply bg-background text-foreground selection:bg-primary/20 selection:text-primary;
-    background-image: var(--bg-gradient);
-    background-attachment: fixed;
+    @apply bg-background text-foreground selection:bg-primary selection:text-primary-foreground;
     position: relative;
     overflow-x: hidden;
   }
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background-image:
-      radial-gradient(at 0% 0%, rgba(255, 63, 116, 0.03) 0px, transparent 40%),
-      radial-gradient(
-        at 100% 0%,
-        rgba(59, 130, 246, 0.02) 0px,
-        transparent 40%
-      ),
-      radial-gradient(
-        at 50% 100%,
-        rgba(255, 63, 116, 0.01) 0px,
-        transparent 40%
-      );
-    pointer-events: none;
-    z-index: -1;
-  }
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background-image: url("https://www.transparenttextures.com/patterns/carbon-fibre.png");
-    opacity: 0.02;
-    pointer-events: none;
-    z-index: -1;
-  }
-  html {
-    @apply font-sans scroll-smooth;
+  :focus-visible {
+    outline: 2px solid var(--accent-lime);
+    outline-offset: 2px;
   }
 }
 
@@ -145,7 +185,196 @@
     @apply bg-[var(--glass-bg)] backdrop-blur-md border border-[var(--glass-border)] shadow-lg;
   }
 
+  /* Elevated card with the top shimmer (design.md §5) */
   .glass-card {
-    @apply bg-white/[0.03] backdrop-blur-sm border border-white/5 rounded-2xl transition-all duration-300 hover:bg-white/5 hover:border-white/10;
+    background-image: var(--card-shimmer);
+    @apply bg-elevated border border-border rounded-2xl transition-[border-color,background-color,transform,box-shadow] duration-300 ease-out-expo hover:border-border-strong;
+  }
+
+  /* Eyebrow label, preceded by a lime sparkle */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-medium tracking-[0.05em] text-muted-text;
+  }
+  /* Eyebrow as a pill (section headings) */
+  .eyebrow-pill {
+    @apply inline-flex items-center gap-2 rounded-full border border-border bg-elevated px-3 py-1.5 text-xs font-medium tracking-[0.05em] text-muted-text;
+  }
+  .eyebrow-pill::before {
+    content: "✦";
+    @apply text-accent-text;
+  }
+
+  /* Small category / status pill */
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-soft px-2.5 py-1 text-xs text-muted-text;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-border bg-soft px-4 py-3 text-[15px] text-text placeholder:text-faint transition-[border-color,box-shadow] duration-200 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20;
+  }
+  .input[aria-invalid="true"] {
+    @apply border-destructive/70 focus:ring-destructive/20;
+  }
+  .eyebrow::before {
+    content: "✦";
+    @apply text-accent-text;
+  }
+
+  .text-accent-gradient {
+    background-image: var(--accent-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .btn-primary {
+    @apply relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden rounded-lg bg-primary px-5 text-[15px] font-medium text-primary-foreground transition-[transform,box-shadow,background-color] duration-300 ease-out-expo hover:-translate-y-px hover:shadow-[0_0_20px_rgba(198,244,50,0.35)] disabled:pointer-events-none disabled:opacity-50;
+  }
+  /* Light sweep across the primary button on hover */
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-120%);
+    background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%);
+    transition: transform 700ms var(--ease-out-expo);
+  }
+  .btn-primary:hover::after {
+    transform: translateX(120%);
+  }
+
+  .btn-ghost {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-soft px-5 text-[15px] font-medium text-text transition-[transform,border-color,background-color] duration-300 ease-out-expo hover:-translate-y-px hover:border-border-strong disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  /*
+   * Cursor spotlight: <SpotlightCard> writes --mx / --my;
+   * the lime glow follows the pointer across the card.
+   */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out-expo);
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(198, 244, 50, 0.09),
+      transparent 45%
+    );
+  }
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+
+  /* Hairline frame rails on desktop (design.md §4) */
+  .hairline-rails {
+    @apply lg:border-x lg:border-border;
+  }
+  /* Fixed rails that frame the 1200px container on desktop */
+  .page-rails {
+    @apply pointer-events-none fixed inset-y-0 left-1/2 z-0 hidden w-full max-w-[1200px] -translate-x-1/2 border-x border-border lg:block;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.7) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+@keyframes arc-breathe {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.04);
+  }
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes marquee-reverse {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes shine {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes ping-soft {
+  75%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* Theme transition only for people who accept motion (design.md §7) */
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

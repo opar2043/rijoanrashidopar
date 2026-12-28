@@ -20,22 +20,29 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const provider = new GoogleAuthProvider();
 
+  // A failed attempt never fires onAuthStateChanged, so reset loading here.
+  const settle = <T,>(p: Promise<T>) =>
+    p.catch((error) => {
+      setLoading(false);
+      throw error;
+    });
+
   // Register new user
   const handleRegister = (email: string, pass: string) => {
     setLoading(true);
-    return createUserWithEmailAndPassword(auth, email, pass);
+    return settle(createUserWithEmailAndPassword(auth, email, pass));
   };
 
   // Login existing user
   const handleLogin = (email: string, pass: string) => {
     setLoading(true);
-    return signInWithEmailAndPassword(auth, email, pass);
+    return settle(signInWithEmailAndPassword(auth, email, pass));
   };
 
   // Google login
   const handleGoogle = () => {
     setLoading(true);
-    return signInWithPopup(auth, provider);
+    return settle(signInWithPopup(auth, provider));
   };
 
   // Logout

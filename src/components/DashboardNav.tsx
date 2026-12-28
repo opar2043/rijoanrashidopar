@@ -38,7 +38,7 @@ const DashboardNav = () => {
       {/* Brand */}
       <div className="p-10 border-b border-white/5 bg-black/20">
         <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-sm bg-blue-700 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-blue-900/20 border border-blue-500/50">
+          <div className="w-10 h-10 rounded-sm bg-primary flex items-center justify-center text-primary-foreground font-black text-xl shadow-lg shadow-primary/20 border border-primary/50">
             {user?.displayName?.[0] || user?.email?.[0] || 'R'}
           </div>
           <div>
@@ -62,18 +62,18 @@ const DashboardNav = () => {
               className={cn(
                 "flex items-center gap-4 px-5 py-3.5 rounded-sm transition-all duration-300 group relative",
                 isActive 
-                  ? "bg-blue-600/10 text-white border-l-2 border-blue-600" 
+                  ? "bg-primary/10 text-white border-l-2 border-primary" 
                   : "text-secondary hover:bg-white/5 hover:text-white"
               )}
             >
               <item.icon className={cn(
                 "w-4 h-4 transition-colors",
-                isActive ? "text-blue-500" : "text-secondary/55 group-hover:text-blue-500"
+                isActive ? "text-primary" : "text-secondary/55 group-hover:text-primary"
               )} />
               <span className="text-[11px] font-bold tracking-[0.1em] uppercase">{item.name}</span>
               
               {isActive && (
-                <div className="absolute right-0 top-0 bottom-0 w-[1px] bg-blue-500/50 shadow-[0_0_10px_rgba(59,130,246,0.5)]" />
+                <div className="absolute right-0 top-0 bottom-0 w-[1px] bg-primary/50 shadow-[0_0_10px_rgba(59,130,246,0.5)]" />
               )}
             </Link>
           );
@@ -86,7 +86,7 @@ const DashboardNav = () => {
           href="/"
           className="flex items-center gap-4 px-5 py-3.5 rounded-sm text-secondary hover:bg-white/5 hover:text-white transition-all group"
         >
-          <Home className="w-4 h-4 text-secondary/55 group-hover:text-blue-500" />
+          <Home className="w-4 h-4 text-secondary/55 group-hover:text-primary" />
           <span className="text-[11px] font-bold tracking-[0.1em] uppercase">Public View</span>
         </Link>
         <button
@@ -105,13 +105,13 @@ const DashboardNav = () => {
       {/* Hamburger Menu - Visible on mobile */}
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="lg:hidden fixed top-4 left-4 z-[100] p-3 bg-[#0A0A0A] border border-white/10 rounded-sm text-white shadow-xl"
+        className="lg:hidden fixed top-4 left-4 z-[100] p-3 bg-elevated border border-white/10 rounded-sm text-white shadow-xl"
       >
         {isOpen ? <X size={20} /> : <Menu size={20} />}
       </button>
 
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-72 bg-[#050505] border-r border-white/5 flex-col z-50">
+      <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-72 bg-bg border-r border-white/5 flex-col z-50">
         <SidebarContent />
       </aside>
 
@@ -131,7 +131,7 @@ const DashboardNav = () => {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="lg:hidden fixed left-0 top-0 bottom-0 w-[80%] max-w-[300px] bg-[#050505] border-r border-white/5 flex flex-col z-[90] shadow-2xl"
+              className="lg:hidden fixed left-0 top-0 bottom-0 w-[80%] max-w-[300px] bg-bg border-r border-white/5 flex flex-col z-[90] shadow-2xl"
             >
               <SidebarContent />
             </motion.aside>

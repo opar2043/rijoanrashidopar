@@ -1,48 +1,27 @@
+"use client";
+
 import DashboardOverview from '@/components/Dashboard/DashboardOverview'
 import { statsApi } from '@/service/stats'
-import { blogApi } from '@/service/blog'
-import { userApi } from '@/service/user'
-import { projectApi } from '@/service/projects'
-import { reviewApi } from '@/service/review'
 import { STATS } from '@/service/type'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 
-export const dynamic = 'force-dynamic';
+// Stats are admin-only, so they load in the browser where the admin's token is attached.
+export default function DashboardPage() {
+  const [stats, setStats] = useState<STATS>({ usersCount: 0, projectsCount: 0, reviewsCount: 0, blogsCount: 0 });
 
-async function buildStats(): Promise<STATS> {
-  const [statsRes, blogsRes, usersRes, projectsRes, reviewsRes] = await Promise.allSettled([
-    statsApi.getStats(),
-    blogApi.getBlogs(),
-    userApi.getAllUsers(),
-    projectApi.getAllProjects(),
-    reviewApi.getReview(),
-  ]);
-
-  const baseStats: any = statsRes.status === 'fulfilled' ? statsRes.value : {};
-
-  const unwrap = (val: any) => {
-    if (Array.isArray(val)) return val;
-    if (Array.isArray(val?.data)) return val.data;
-    if (Array.isArray(val?.data?.blogs)) return val.data.blogs;
-    if (Array.isArray(val?.data?.reviews)) return val.data.reviews;
-    return [];
-  };
-
-  const blogsCount = blogsRes.status === 'fulfilled' ? unwrap(blogsRes.value).length : 0;
-  const usersCount = usersRes.status === 'fulfilled' ? unwrap(usersRes.value).length : (baseStats.usersCount ?? 0);
-  const projectsCount = projectsRes.status === 'fulfilled' ? unwrap(projectsRes.value).length : (baseStats.projectsCount ?? 0);
-  const reviewsCount = reviewsRes.status === 'fulfilled' ? unwrap(reviewsRes.value).length : (baseStats.reviewsCount ?? 0);
-
-  return {
-    usersCount,
-    projectsCount,
-    reviewsCount,
-    blogsCount,
-  };
-}
-
-export default async function DashboardPage() {
-  const stats = await buildStats();
+  useEffect(() => {
+    statsApi
+      .getStats()
+      .then((data) =>
+        setStats({
+          usersCount: data?.usersCount ?? 0,
+          projectsCount: data?.projectsCount ?? 0,
+          reviewsCount: data?.reviewsCount ?? 0,
+          blogsCount: data?.blogsCount ?? 0,
+        })
+      )
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="py-10">

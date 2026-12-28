@@ -17,7 +17,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6">
+    <div className="min-h-screen bg-bg flex items-center justify-center p-6">
       <div className="max-w-md w-full space-y-12 text-center">
         <motion.div 
           initial={{ scale: 0 }}
@@ -43,7 +43,7 @@ export default function Error({
           </button>
           <Link
             href="/"
-            className="flex items-center justify-center gap-3 bg-primary hover:bg-primary-hover px-6 py-4 rounded-sm text-sm font-black uppercase tracking-[0.2em] text-white transition-all border border-primary/50 shadow-xl shadow-primary/20"
+            className="flex items-center justify-center gap-3 bg-primary hover:bg-primary-hover px-6 py-4 rounded-sm text-sm font-black uppercase tracking-[0.2em] text-primary-foreground transition-all border border-primary/50 shadow-xl shadow-primary/20 hover:text-primary-foreground"
           >
             Home
           </Link>

@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "i.ibb.co.com",
       },
+      {
+        // Project covers and screenshots
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+      },
     ],
   },
 };

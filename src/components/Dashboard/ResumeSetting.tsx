@@ -36,14 +36,14 @@ export default function ResumeSetting() {
     };
 
     if (loading) {
-        return <div className="animate-pulse space-y-4 bg-[#0E0F12] border border-white/5 p-6 rounded-sm">
+        return <div className="animate-pulse space-y-4 bg-elevated border border-white/5 p-6 rounded-sm">
             <div className="h-6 bg-white/10 rounded w-1/4"></div>
             <div className="h-12 bg-white/10 rounded w-full"></div>
         </div>;
     }
 
     return (
-        <div className="bg-[#0E0F12] border border-white/5 p-6 rounded-sm space-y-6">
+        <div className="bg-elevated border border-white/5 p-6 rounded-sm space-y-6">
             <div className="space-y-1">
                  <h2 className="text-xl font-bold text-white flex items-center gap-2">
                      <FaLink className="text-primary" /> Resume Link
@@ -62,7 +62,7 @@ export default function ResumeSetting() {
                <button 
                   onClick={handleSave} 
                   disabled={saving}
-                  className="bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-sm font-black uppercase tracking-widest text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                  className="bg-primary hover:bg-primary-hover text-primary-foreground px-6 py-3 rounded-sm font-black uppercase tracking-widest text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-50 hover:text-primary-foreground"
                >
                    <FaSave /> {saving ? "Saving..." : "Save Link"}
                </button>

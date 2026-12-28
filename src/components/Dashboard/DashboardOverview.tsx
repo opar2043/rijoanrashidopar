@@ -62,10 +62,10 @@ const DashboardOverview = ({ stats }: DashboardOverviewProps) => {
 
   return (
     <div className="space-y-12">
-      <div className="border-l-4 border-blue-600 pl-6">
-        <h1 className="text-4xl font-bold text-white uppercase tracking-tight">Performance <span className="text-blue-500">Overview</span></h1>
+      <div className="border-l-4 border-primary pl-6">
+        <h1 className="text-4xl font-bold text-white uppercase tracking-tight">Performance <span className="text-primary">Overview</span></h1>
         <p className="text-secondary text-xs font-bold uppercase tracking-[0.2em] mt-2 opacity-70 flex items-center gap-2">
-          <FaChartLine className="text-blue-500" /> Live dashboard statistics
+          <FaChartLine className="text-primary" /> Live dashboard statistics
         </p>
       </div>
 
@@ -80,14 +80,14 @@ const DashboardOverview = ({ stats }: DashboardOverviewProps) => {
             key={index}
             variants={item}
             whileHover={{ y: -5 }}
-            className="relative group overflow-hidden rounded-sm border border-white/5 bg-[#0A0A0A] p-8 transition-all duration-300 hover:border-blue-500/30 shadow-2xl"
+            className="relative group overflow-hidden rounded-sm border border-white/5 bg-elevated p-8 transition-all duration-300 hover:border-primary/30 shadow-2xl"
           >
             {/* Background Gradient Glow */}
             <div className={`absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br ${card.color} opacity-[0.03] blur-3xl group-hover:opacity-[0.08] transition-opacity duration-500`} />
             
             <div className="relative z-10 flex flex-col h-full">
               <div className="flex items-center justify-between mb-6">
-                <div className={`p-3 rounded-sm bg-gradient-to-br ${card.color} text-white text-xl shadow-lg shadow-blue-900/10`}>
+                <div className={`p-3 rounded-sm bg-gradient-to-br ${card.color} text-white text-xl shadow-lg shadow-primary/10`}>
                   {card.icon}
                 </div>
                 <div className="flex items-center gap-1 text-emerald-500 text-sm font-black tracking-widest bg-emerald-500/5 px-2 py-1 rounded-sm">
@@ -115,17 +115,17 @@ const DashboardOverview = ({ stats }: DashboardOverviewProps) => {
 
       {/* Decorative Progress Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pt-6">
-        <div className="lg:col-span-2 rounded-sm border border-white/5 bg-[#0A0A0A] p-8 relative overflow-hidden group">
-           <div className="absolute inset-0 bg-blue-600/[0.01] group-hover:bg-blue-600/[0.02] transition-colors" />
+        <div className="lg:col-span-2 rounded-sm border border-white/5 bg-elevated p-8 relative overflow-hidden group">
+           <div className="absolute inset-0 bg-primary/[0.01] group-hover:bg-primary/[0.02] transition-colors" />
            <div className="relative z-10">
               <div className="flex items-center justify-between mb-8">
                  <h3 className="text-xs font-black uppercase tracking-[0.3em] text-white">App Performance</h3>
-                 <span className="text-sm font-black text-blue-500 uppercase tracking-widest bg-blue-500/5 px-3 py-1 border border-blue-500/10 rounded-sm">Fully Optimized</span>
+                 <span className="text-sm font-black text-primary uppercase tracking-widest bg-primary/5 px-3 py-1 border border-primary/10 rounded-sm">Fully Optimized</span>
               </div>
               
               <div className="space-y-8">
                  {[
-                   { label: "Load Speed", value: 94, color: "bg-blue-600" },
+                   { label: "Load Speed", value: 94, color: "bg-primary" },
                    { label: "Server Response", value: 98, color: "bg-emerald-600" },
                    { label: "Data Usage", value: 24, color: "bg-purple-600" },
                  ].map((bar, i) => (
@@ -148,8 +148,8 @@ const DashboardOverview = ({ stats }: DashboardOverviewProps) => {
            </div>
         </div>
 
-        <div className="rounded-sm border border-white/5 bg-[#0A0A0A] p-8 flex flex-col justify-between group overflow-hidden">
-           <div className="absolute inset-0 bg-gradient-to-b from-blue-600/[0.02] to-transparent" />
+        <div className="rounded-sm border border-white/5 bg-elevated p-8 flex flex-col justify-between group overflow-hidden">
+           <div className="absolute inset-0 bg-gradient-to-b from-primary/[0.02] to-transparent" />
            <div className="relative z-10">
               <h3 className="text-xs font-black uppercase tracking-[0.3em] text-white mb-6">Live Status</h3>
               <div className="space-y-4">

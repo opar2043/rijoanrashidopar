@@ -3,18 +3,50 @@ export type PROJECT_LINK = {
   url: string;
 };
 
+export type PROJECT_SCREENSHOT = {
+  url: string;
+  publicId?: string;
+  caption?: string;
+};
+
+export type PROJECT_STATUS = "published" | "draft";
+
+/** Project as returned by the API (server/lib/projects.js -> toApi). */
 export type PROJECT = {
   id: string;
-  name: string;
-  project: string;
-  github: string;
+  title: string;
+  slug: string;
+  category: string;
+  categorySlug: string;
+  shortDescription: string;
   description: string;
-  project_link: string;
-  plan: string;
-  photo: string;
-  tech: string[];
-  links?: PROJECT_LINK[];
-  createdAt?: string;
+  coverImage: string;
+  coverImagePublicId?: string;
+  screenshots: PROJECT_SCREENSHOT[];
+  liveUrl: string;
+  githubUrl: string;
+  technologies: string[];
+  clientName: string;
+  resultSummary: string;
+  featured: boolean;
+  status: PROJECT_STATUS;
+  isVisible: boolean;
+  order: number;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+/** Fields the dashboard sends when creating or editing a project. */
+export type PROJECT_INPUT = Omit<PROJECT, "id" | "categorySlug" | "createdAt" | "updatedAt">;
+
+export type PROJECT_LITE = Pick<PROJECT, "id" | "title" | "slug" | "category" | "coverImage">;
+
+/** GET /projects/slug/:slug */
+export type PROJECT_DETAIL = {
+  project: PROJECT;
+  prev: PROJECT_LITE | null;
+  next: PROJECT_LITE | null;
+  related: (PROJECT_LITE & Pick<PROJECT, "shortDescription" | "categorySlug" | "resultSummary">)[];
 };
 
 export type EXPERIENCE = {

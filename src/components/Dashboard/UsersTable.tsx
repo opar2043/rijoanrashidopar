@@ -1,17 +1,24 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FaTrash, FaUserShield, FaUser } from "react-icons/fa";
 import { toast } from "sonner";
 import { deleteUserAction, updateUserRoleAction } from "@/actions/userActions";
-import type { USER } from "@/service/user";
+import { userApi, type USER } from "@/service/user";
+import { apiErrorMessage } from "@/service/api";
 
-interface UsersTableProps {
-  users: USER[];
-}
-
-const UsersTable = ({ users }: UsersTableProps) => {
+/** Loads users in the browser (admin token attached) and keeps them in local state. */
+const UsersTable = () => {
+  const [users, setUsers] = useState<USER[]>([]);
+  const [loadError, setLoadError] = useState("");
   const [pendingId, setPendingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    userApi
+      .getAllUsers()
+      .then((list) => setUsers(Array.isArray(list) ? list : []))
+      .catch((error) => setLoadError(apiErrorMessage(error, "Failed to load users")));
+  }, []);
 
   const getId = (u: USER) => (u._id || u.id || u.email);
 
@@ -25,6 +32,7 @@ const UsersTable = ({ users }: UsersTableProps) => {
     try {
       const res = await deleteUserAction(id);
       if (!res.success) throw new Error(res.error);
+      setUsers((list) => list.filter((x) => getId(x) !== id));
       toast.success("User deleted", { id: toastId });
     } catch (error: any) {
       toast.error(error.message || "Failed to delete user", { id: toastId });
@@ -43,6 +51,7 @@ const UsersTable = ({ users }: UsersTableProps) => {
     try {
       const res = await updateUserRoleAction(id, nextRole);
       if (!res.success) throw new Error(res.error);
+      setUsers((list) => list.map((x) => (getId(x) === id ? { ...x, role: nextRole } : x)));
       toast.success(`Role updated to ${nextRole}`, { id: toastId });
     } catch (error: any) {
       toast.error(error.message || "Failed to update role", { id: toastId });
@@ -52,7 +61,7 @@ const UsersTable = ({ users }: UsersTableProps) => {
   };
 
   return (
-    <div className="bg-[#0A0A0A] border border-white/5 rounded-sm overflow-hidden overflow-x-auto">
+    <div className="bg-elevated border border-white/5 rounded-sm overflow-hidden overflow-x-auto">
       <table className="w-full text-left min-w-[700px]">
         <thead>
           <tr className="border-b border-white/5 bg-white/[0.02]">
@@ -67,7 +76,7 @@ const UsersTable = ({ users }: UsersTableProps) => {
           {users.length === 0 && (
             <tr>
               <td colSpan={5} className="px-6 py-10 text-center text-secondary/60 text-sm uppercase tracking-widest">
-                No users found.
+                {loadError || "No users found."}
               </td>
             </tr>
           )}
@@ -87,7 +96,7 @@ const UsersTable = ({ users }: UsersTableProps) => {
                     {u.photo ? (
                       <img src={u.photo} alt={u.name || u.email} className="w-10 h-10 rounded-full object-cover border border-white/10" />
                     ) : (
-                      <div className="w-10 h-10 rounded-full bg-blue-700/40 flex items-center justify-center text-white font-black text-sm border border-white/10">
+                      <div className="w-10 h-10 rounded-full bg-primary/40 flex items-center justify-center text-white font-black text-sm border border-white/10">
                         {(u.name || u.email)?.[0]?.toUpperCase()}
                       </div>
                     )}
@@ -102,7 +111,7 @@ const UsersTable = ({ users }: UsersTableProps) => {
                 <td className="px-6 py-4">
                   <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-sm border ${
                     isAdmin
-                      ? "text-blue-400 border-blue-500/30 bg-blue-500/5"
+                      ? "text-primary border-primary/30 bg-primary/5"
                       : "text-secondary/70 border-white/10 bg-white/5"
                   }`}>
                     {u.role || "user"}
@@ -114,7 +123,7 @@ const UsersTable = ({ users }: UsersTableProps) => {
                       onClick={() => handleToggleRole(u)}
                       disabled={isPending}
                       title={isAdmin ? "Demote to user" : "Promote to admin"}
-                      className="p-2 text-secondary hover:text-blue-400 transition-colors bg-white/5 rounded-sm disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="p-2 text-secondary hover:text-primary transition-colors bg-white/5 rounded-sm disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       {isAdmin ? <FaUser size={14} /> : <FaUserShield size={14} />}
                     </button>

@@ -9,7 +9,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         href="/"
         className="absolute top-6 left-6 md:top-8 md:left-10 group flex items-center gap-3 z-10"
       >
-        <span className="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-primary-hover flex items-center justify-center text-white font-black text-lg shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
+        <span className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-semibold text-lg shadow-[0_0_18px_rgba(198,244,50,0.35)] group-hover:scale-105 transition-transform">
           R
         </span>
         <span className="text-sm font-black tracking-[2px] uppercase text-white">
@@ -26,7 +26,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
       {/* Decorative glows */}
       <div className="absolute -top-1/4 -left-1/4 w-[600px] h-[600px] bg-primary/[0.06] rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute -bottom-1/4 -right-1/4 w-[500px] h-[500px] bg-blue-500/[0.04] rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute -bottom-1/4 -right-1/4 w-[500px] h-[500px] bg-primary/[0.04] rounded-full blur-[120px] pointer-events-none" />
 
       <main className="relative z-10 w-full max-w-md">{children}</main>
     </div>

@@ -126,7 +126,7 @@ export default function ExperienceList() {
 
     return (
         <div className="space-y-8">
-            <div className="bg-[#0E0F12] border border-white/5 p-6 rounded-sm shadow-xl">
+            <div className="bg-elevated border border-white/5 p-6 rounded-sm shadow-xl">
                 <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
                     <FaBriefcase className="text-primary" /> {isEditing ? "Edit Experience" : "Add Experience"}
                 </h2>
@@ -261,14 +261,14 @@ export default function ExperienceList() {
                                 Cancel
                             </button>
                         )}
-                        <button type="submit" className="px-6 py-2 bg-primary hover:bg-primary-hover transition-all text-white rounded-sm text-sm uppercase tracking-widest font-bold flex items-center gap-2">
+                        <button type="submit" className="px-6 py-2 bg-primary hover:bg-primary-hover transition-all text-primary-foreground rounded-sm text-sm uppercase tracking-widest font-bold flex items-center gap-2 hover:text-primary-foreground">
                             {isEditing ? <FaEdit /> : <FaPlus />} {isEditing ? 'Update' : 'Add'} Experience
                         </button>
                     </div>
                 </form>
             </div>
 
-            <div className="bg-[#0E0F12] border border-white/5 p-6 rounded-sm shadow-xl space-y-4">
+            <div className="bg-elevated border border-white/5 p-6 rounded-sm shadow-xl space-y-4">
                 <h2 className="text-xl font-bold text-white mb-4">Experience List</h2>
                 {experiences.length === 0 ? (
                     <p className="text-secondary opacity-60">No experiences listed yet.</p>
@@ -329,7 +329,7 @@ export default function ExperienceList() {
                                                                         href={normalizeUrl(link.url)}
                                                                         target="_blank"
                                                                         rel="noopener noreferrer"
-                                                                        className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] text-white/90 border border-white/10 bg-white/5 hover:bg-primary hover:border-primary hover:text-white px-3 py-1.5 rounded-sm transition-all"
+                                                                        className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] text-white/90 border border-white/10 bg-white/5 hover:bg-primary hover:border-primary hover:text-primary-foreground px-3 py-1.5 rounded-sm transition-all"
                                                                     >
                                                                         {link.name} <FaExternalLinkAlt size={9} />
                                                                     </a>
@@ -342,7 +342,7 @@ export default function ExperienceList() {
                                         </AnimatePresence>
                                     </div>
                                     <div className="flex items-start gap-2">
-                                        <button onClick={() => handleEdit(exp)} className="p-2 bg-blue-500/20 text-blue-500 rounded-sm hover:bg-blue-500 hover:text-white transition-colors">
+                                        <button onClick={() => handleEdit(exp)} className="p-2 bg-primary/20 text-primary rounded-sm hover:bg-primary hover:text-primary-foreground transition-colors">
                                             <FaEdit />
                                         </button>
                                         <button onClick={() => handleDelete(exp._id)} className="p-2 bg-red-500/20 text-red-500 rounded-sm hover:bg-red-500 hover:text-white transition-colors">

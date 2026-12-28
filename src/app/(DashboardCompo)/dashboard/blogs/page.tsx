@@ -55,13 +55,13 @@ const BlogsPage = () => {
         </div>
         <Link
           href="/dashboard/blogs/add"
-          className="flex items-center gap-2 md:gap-3 bg-primary hover:bg-primary/80 text-white px-3 py-2 md:px-6 md:py-3 rounded-sm font-black uppercase tracking-widest text-[10px] md:text-sm transition-all border border-primary/50"
+          className="flex items-center gap-2 md:gap-3 bg-primary hover:bg-primary/80 text-primary-foreground px-3 py-2 md:px-6 md:py-3 rounded-sm font-black uppercase tracking-widest text-[10px] md:text-sm transition-all border border-primary/50 hover:text-primary-foreground"
         >
           <FaPlus /> <span className="hidden sm:inline">Add Blog</span><span className="sm:hidden">Add</span>
         </Link>
       </div>
 
-      <div className="bg-[#0A0A0A] border border-white/5 rounded-sm overflow-hidden shadow-2xl">
+      <div className="bg-elevated border border-white/5 rounded-sm overflow-hidden shadow-2xl">
         <div className="overflow-x-auto">
           {loading ? (
             <div className="p-12 text-center text-secondary uppercase tracking-widest text-xs animate-pulse">

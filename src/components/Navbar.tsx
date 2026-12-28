@@ -1,260 +1,250 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AuthContext } from "@/app/(AuthCompo)/AuthProvider";
-import { useContext } from "react";
 import api from "@/service/api";
+import { EASE_OUT_EXPO } from "@/components/motion/Reveal";
 
-
-const navLinks = [
+const NAV_LINKS = [
   { name: "Home", href: "/" },
   { name: "About", href: "/#about" },
   { name: "Projects", href: "/projects" },
   { name: "Blogs", href: "/blogs" },
   { name: "Contact", href: "/#contact" },
-  { name: "Dashboard", href: "/dashboard" },
 ];
+
+const DEFAULT_RESUME = "https://drive.google.com/file/d/1bBt8VAFo4UdpLsObbIj9BSVlN-T4WXRC/view";
 
 const Navbar = () => {
   const { user, handleLogout } = useContext(AuthContext);
-  const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [resumeLink, setResumeLink] = useState("https://drive.google.com/file/d/1bBt8VAFo4UdpLsObbIj9BSVlN-T4WXRC/view");
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [resumeLink, setResumeLink] = useState(DEFAULT_RESUME);
+
+  const links = user?.role === "admin" ? [...NAV_LINKS, { name: "Dashboard", href: "/dashboard" }] : NAV_LINKS;
+  const activeName =
+    links.find((l) => !l.href.includes("#") && l.href !== "/" && pathname.startsWith(l.href))?.name ??
+    (pathname === "/" ? "Home" : null);
+  const pillTarget = hovered ?? activeName;
 
   useEffect(() => {
-    api.get("/settings/resume")
-      .then((res) => {
-        if (res.data?.link) setResumeLink(res.data.link);
-      })
-      .catch((err) => console.error("Error fetching resume link:", err));
-  }, []);
-
-  const filteredLinks = navLinks.filter(link => {
-    if (link.name === "dashboard") {
-      return !!user;
-    }
-    return true;
-  });
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    api
+      .get("/settings/resume")
+      .then((res) => res.data?.link && setResumeLink(res.data.link))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = isOpen ? "hidden" : "";
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Lock scroll while the drawer is open; close it on Escape. (Links close it on click.)
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
-  }, [isOpen]);
+  }, [open]);
+
+  const renderNavItem = (link: (typeof links)[number]) => {
+    const className = cn(
+      "relative px-3.5 py-2 text-sm rounded-full transition-colors duration-300",
+      pillTarget === link.name ? "text-text" : "text-muted-text hover:text-text"
+    );
+    const inner = (
+      <>
+        {pillTarget === link.name && (
+          <motion.span
+            layoutId="nav-pill"
+            transition={{ type: "spring", stiffness: 380, damping: 32 }}
+            className="absolute inset-0 rounded-full bg-soft border border-border"
+          />
+        )}
+        <span className="relative">{link.name}</span>
+      </>
+    );
+    return link.href.includes("#") ? (
+      <a key={link.name} href={link.href} onMouseEnter={() => setHovered(link.name)} className={className}>
+        {inner}
+      </a>
+    ) : (
+      <Link key={link.name} href={link.href} prefetch={false} onMouseEnter={() => setHovered(link.name)} className={className}>
+        {inner}
+      </Link>
+    );
+  };
 
   return (
     <>
       <motion.header
-        initial={{ y: -40, opacity: 0 }}
+        initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed top-3 md:top-5 inset-x-0 z-[100] px-3 md:px-6 lg:px-10"
+        transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+        className={cn(
+          "sticky top-0 z-[100] w-full border-b backdrop-blur-xl transition-colors duration-300",
+          scrolled ? "bg-bg/80 border-border" : "bg-bg/40 border-transparent"
+        )}
       >
-        <div className="max-w-7xl mx-auto">
-          <div
-            className={cn(
-              "flex items-center justify-between gap-3 pl-2 pr-2 md:pl-3 md:pr-3 py-2 rounded-full border backdrop-blur-xl transition-all duration-500",
-              scrolled
-                ? "bg-black/60 border-white/10 shadow-lg shadow-black/30"
-                : "bg-white/[0.04] border-white/10"
-            )}
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          {/* Logo */}
+          <Link href="/" prefetch={false} className="group flex items-center gap-2.5 shrink-0">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-semibold shadow-[0_0_18px_rgba(198,244,50,0.3)] transition-transform duration-300 group-hover:rotate-6">
+              R
+            </span>
+            <span className="text-[15px] font-medium tracking-[-0.01em] text-text">Rijoan Rashid</span>
+          </Link>
+
+          {/* Centered links */}
+          <nav
+            aria-label="Main"
+            onMouseLeave={() => setHovered(null)}
+            className="hidden lg:flex flex-1 items-center justify-center gap-1"
           >
-            {/* Logo */}
-            <Link href="/" prefetch={false} className="group flex items-center gap-2 md:gap-3 pl-1 pr-3 md:pr-5">
-              <span className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-gradient-to-tr from-primary to-primary-hover flex items-center justify-center text-white font-black text-lg shadow-md shadow-primary/20 group-hover:scale-105 group-hover:rotate-6 transition-transform duration-300">
-                R
-              </span>
-              <span className="text-[11px] md:text-sm font-black tracking-[2px] uppercase text-white whitespace-nowrap">
-                Rijoan<span className="text-primary">.</span>
-              </span>
-            </Link>
+            {links.map(renderNavItem)}
+          </nav>
 
-            {/* Desktop nav links */}
-            <nav className="hidden lg:flex items-center gap-1 flex-1 justify-center">
-              {filteredLinks.map((link) => (
-                link.href.includes("#") ? (
-                  <a
-                    key={link.name}
-                    href={link.href}
-                    className="relative px-4 py-2 text-[11px] uppercase tracking-[2px] font-bold text-white/80 hover:text-white rounded-full transition-colors duration-300 group"
-                  >
-                    <span className="relative z-10">{link.name}</span>
-                    <span className="absolute inset-0 rounded-full bg-white/0 group-hover:bg-white/5 transition-colors duration-300" />
-                  </a>
-                ) : (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    prefetch={false}
-                    className="relative px-4 py-2 text-[11px] uppercase tracking-[2px] font-bold text-white/80 hover:text-white rounded-full transition-colors duration-300 group"
-                  >
-                    <span className="relative z-10">{link.name}</span>
-                    <span className="absolute inset-0 rounded-full bg-white/0 group-hover:bg-white/5 transition-colors duration-300" />
-                  </Link>
-                )
-              ))}
-            </nav>
-
-            {/* Right side: Resume button (desktop) / Menu (mobile) */}
-            <div className="flex items-center">
-              {user ? (
-                <button
-                  onClick={handleLogout}
-                  className="hidden lg:inline-flex items-center px-5 py-2.5 rounded-full bg-white/10 text-white text-[11px] font-black uppercase tracking-[2px] border border-white/10 hover:bg-white/20 transition-all duration-300 mr-2"
-                >
-                  Logout
-                </button>
-              ) : (
-                <Link
-                  href="/login"
-                  prefetch={false}
-                  className="hidden lg:inline-flex items-center px-5 py-2.5 rounded-full bg-white/10 text-white text-[11px] font-black uppercase tracking-[2px] border border-white/10 hover:bg-white/20 transition-all duration-300 mr-2"
-                >
-                  Login
-                </Link>
-              )}
-              <a
-                href={resumeLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden lg:inline-flex items-center px-5 py-2.5 rounded-full bg-primary text-white text-[11px] font-black uppercase tracking-[2px] shadow-md shadow-primary/30 hover:bg-primary-hover hover:shadow-primary/50 hover:-translate-y-0.5 transition-all duration-300"
-              >
-                Resume
-              </a>
-
+          {/* Right actions */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
+            {user ? (
               <button
-                onClick={() => setIsOpen((v) => !v)}
-                aria-label="Toggle menu"
-                aria-expanded={isOpen}
-                className="lg:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white transition-colors"
+                onClick={handleLogout}
+                className="h-11 px-4 text-sm font-medium text-accent-text hover:text-accent-soft transition-colors"
               >
-                <motion.span
-                  key={isOpen ? "x" : "m"}
-                  initial={{ rotate: -90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  {isOpen ? <X size={18} /> : <Menu size={18} />}
-                </motion.span>
+                Sign out
               </button>
-            </div>
+            ) : (
+              <Link
+                href="/login"
+                prefetch={false}
+                className="h-11 inline-flex items-center px-4 text-sm font-medium text-accent-text hover:text-accent-soft transition-colors"
+              >
+                Sign in
+              </Link>
+            )}
+            <Link href="/#contact" prefetch={false} className="btn-primary h-10 px-4 text-sm">
+              Get started
+            </Link>
           </div>
+
+          <button
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={open}
+            className="lg:hidden flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-soft text-text"
+          >
+            <Menu size={18} />
+          </button>
         </div>
       </motion.header>
 
-      {/* Mobile menu overlay */}
+      {/* Drawer (below 1024px) */}
       <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="lg:hidden fixed inset-0 z-[95] bg-black/90 backdrop-blur-2xl"
-          >
-            <div className="h-full w-full flex flex-col px-6 pt-28 pb-10">
-              <ul className="space-y-2 flex-1">
-                {filteredLinks.map((link, i) => (
+        {open && (
+          <>
+            <motion.div
+              key="backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              onClick={() => setOpen(false)}
+              className="lg:hidden fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm"
+            />
+            <motion.aside
+              key="drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu"
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+              className="lg:hidden fixed inset-y-0 right-0 z-[120] flex w-[min(86vw,360px)] flex-col border-l border-border bg-elevated"
+            >
+              <div className="flex h-16 items-center justify-between border-b border-border px-5">
+                <span className="text-[15px] font-medium text-text">Menu</span>
+                <button
+                  onClick={() => setOpen(false)}
+                  aria-label="Close menu"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-soft text-text"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <motion.ul
+                initial="hidden"
+                animate="show"
+                variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05, delayChildren: 0.1 } } }}
+                className="flex-1 overflow-y-auto px-3 py-4"
+              >
+                {links.map((link) => (
                   <motion.li
                     key={link.name}
-                    initial={{ x: 40, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    exit={{ x: 40, opacity: 0 }}
-                    transition={{ delay: i * 0.06, duration: 0.3 }}
-                  >
-                    {link.href.includes("#") ? (
-                      <a
-                        href={link.href}
-                        onClick={() => setIsOpen(false)}
-                        className="flex items-center justify-between py-4 border-b border-white/5 text-2xl font-black uppercase tracking-tight text-white hover:text-primary transition-colors group"
-                      >
-                        <span>{link.name}</span>
-                        <span className="text-xs font-mono text-secondary/60 group-hover:text-primary transition-colors">
-                          0{i + 1}
-                        </span>
-                      </a>
-                    ) : (
-                      <Link
-                        href={link.href}
-                        prefetch={false}
-                        onClick={() => setIsOpen(false)}
-                        className="flex items-center justify-between py-4 border-b border-white/5 text-2xl font-black uppercase tracking-tight text-white hover:text-primary transition-colors group"
-                      >
-                        <span>{link.name}</span>
-                        <span className="text-xs font-mono text-secondary/60 group-hover:text-primary transition-colors">
-                          0{i + 1}
-                        </span>
-                      </Link>
-                    )}
-                  </motion.li>
-                ))}
-                {user ? (
-                   <motion.li
-                   initial={{ x: 40, opacity: 0 }}
-                   animate={{ x: 0, opacity: 1 }}
-                   exit={{ x: 40, opacity: 0 }}
-                   transition={{ delay: filteredLinks.length * 0.06, duration: 0.3 }}
-                 >
-                   <button
-                     onClick={() => { handleLogout(); setIsOpen(false); }}
-                     className="flex items-center justify-between w-full py-4 border-b border-white/5 text-2xl font-black uppercase tracking-tight text-white hover:text-primary transition-colors group text-left"
-                   >
-                     <span>Logout</span>
-                   </button>
-                 </motion.li>
-                ) : (
-                  <motion.li
-                    initial={{ x: 40, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    exit={{ x: 40, opacity: 0 }}
-                    transition={{ delay: filteredLinks.length * 0.06, duration: 0.3 }}
+                    variants={{
+                      hidden: { opacity: 0, x: 16 },
+                      show: { opacity: 1, x: 0, transition: { duration: 0.4, ease: EASE_OUT_EXPO } },
+                    }}
                   >
                     <Link
-                      href="/login"
+                      href={link.href}
                       prefetch={false}
-                      onClick={() => setIsOpen(false)}
-                      className="flex items-center justify-between py-4 border-b border-white/5 text-2xl font-black uppercase tracking-tight text-white hover:text-primary transition-colors group"
+                      onClick={() => setOpen(false)}
+                      className={cn(
+                        "flex h-12 items-center justify-between rounded-lg px-3 text-[15px] transition-colors",
+                        activeName === link.name ? "bg-soft text-text" : "text-muted-text hover:bg-soft hover:text-text"
+                      )}
                     >
-                      <span>Login</span>
+                      {link.name}
+                      {activeName === link.name && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
                     </Link>
                   </motion.li>
-                )}
-              </ul>
+                ))}
+              </motion.ul>
 
-              <motion.div
-                initial={{ y: 30, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: 30, opacity: 0 }}
-                transition={{ delay: 0.4, duration: 0.3 }}
-                className="space-y-4 pt-6"
-              >
+              <div className="space-y-2 border-t border-border p-5">
+                <Link href="/#contact" prefetch={false} onClick={() => setOpen(false)} className="btn-primary w-full">
+                  Get started
+                </Link>
+                {user ? (
+                  <button
+                    onClick={() => {
+                      handleLogout();
+                      setOpen(false);
+                    }}
+                    className="btn-ghost w-full text-accent-text"
+                  >
+                    Sign out
+                  </button>
+                ) : (
+                  <Link href="/login" prefetch={false} className="btn-ghost w-full text-accent-text">
+                    Sign in
+                  </Link>
+                )}
                 <a
                   href={resumeLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => setIsOpen(false)}
-                  className="block w-full text-center bg-primary hover:bg-primary-hover text-white font-black py-5 rounded-full uppercase tracking-[3px] text-sm shadow-lg shadow-primary/20 transition-colors"
+                  className="block pt-2 text-center text-xs text-faint hover:text-muted-text"
                 >
-                  Download Resume
+                  Download resume ↗
                 </a>
-                <p className="text-center text-secondary/40 text-[10px] uppercase tracking-[3px]">
-                  © {new Date().getFullYear()} Rijoan. All rights reserved.
-                </p>
-              </motion.div>
-            </div>
-          </motion.div>
+              </div>
+            </motion.aside>
+          </>
         )}
       </AnimatePresence>
     </>

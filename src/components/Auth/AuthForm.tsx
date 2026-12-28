@@ -10,6 +10,17 @@ import { toast } from "sonner";
 
 type Mode = "login" | "register";
 
+/** Plain-language messages for Firebase auth error codes. */
+function authMessage(error: unknown) {
+  const code = (error as { code?: string })?.code ?? "";
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email/.test(code)) return "Incorrect email or password.";
+  if (code.includes("too-many-requests")) return "Too many attempts. Please wait a moment and try again.";
+  if (code.includes("email-already-in-use")) return "An account with this email already exists.";
+  if (code.includes("weak-password")) return "Password must be at least 6 characters.";
+  if (code.includes("network-request-failed")) return "Network error. Check your connection and try again.";
+  return "Sign-in failed. Please try again.";
+}
+
 interface AuthFormProps {
   mode: Mode;
 }
@@ -23,12 +34,12 @@ const AuthForm = ({ mode }: AuthFormProps) => {
   const { handleLogin, handleRegister } = React.useContext(AuthContext);
   const router = useRouter();
 
-  const handleSubmit = async (e: any) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
 
     const formData = new FormData(e.currentTarget);
-    const { email, password, name } = Object.fromEntries(formData.entries()) as any;
+    const { email, password, name } = Object.fromEntries(formData.entries()) as Record<string, string>;
 
     try {
       if (isLogin) {
@@ -41,9 +52,9 @@ const AuthForm = ({ mode }: AuthFormProps) => {
         toast.success("Account created successfully!");
         router.replace("/");
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      toast.error(error.message || "Authentication failed");
+      toast.error(authMessage(error));
     } finally {
       setLoading(false);
     }
@@ -156,7 +167,7 @@ const AuthForm = ({ mode }: AuthFormProps) => {
             disabled={loading}
             whileHover={{ scale: loading ? 1 : 1.01 }}
             whileTap={{ scale: 0.98 }}
-            className="w-full flex items-center justify-center gap-3 bg-primary hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed text-white font-black uppercase tracking-[3px] text-xs py-4 rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all"
+            className="w-full flex items-center justify-center gap-3 bg-primary hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed text-primary-foreground font-black uppercase tracking-[3px] text-xs py-4 rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all hover:text-primary-foreground"
           >
             {loading ? (
               <span className="flex items-center gap-2">

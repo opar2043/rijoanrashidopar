@@ -14,26 +14,26 @@ const ReviewsPage = () => {
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
-        <div className="border-l-4 border-blue-600 pl-6">
-          <h1 className="text-3xl font-bold text-white uppercase tracking-tight">Client <span className="text-blue-500">Reviews</span></h1>
+        <div className="border-l-4 border-primary pl-6">
+          <h1 className="text-3xl font-bold text-white uppercase tracking-tight">Client <span className="text-primary">Reviews</span></h1>
           <p className="text-secondary text-sm font-black uppercase tracking-[0.2em] mt-1 opacity-70">Manage your client reviews</p>
         </div>
         <Link 
           href="/dashboard/reviews/add"
-          className="flex items-center gap-3 bg-blue-700 hover:bg-blue-600 text-white px-6 py-3 rounded-sm font-black uppercase tracking-widest text-sm transition-all border border-blue-500/50"
+          className="flex items-center gap-3 bg-primary hover:bg-primary-hover text-primary-foreground px-6 py-3 rounded-sm font-black uppercase tracking-widest text-sm transition-all border border-primary/50 hover:text-primary-foreground"
         >
           <FaPlus /> Add Review
         </Link>
       </div>
 
-      <div className="bg-[#0A0A0A] border border-white/5 rounded-sm overflow-hidden shadow-2xl">
+      <div className="bg-elevated border border-white/5 rounded-sm overflow-hidden shadow-2xl">
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-white/5 bg-white/[0.02]">
-              <th className="px-6 py-5 text-sm font-black text-blue-500 uppercase tracking-[0.2em]">Client Name</th>
-              <th className="px-6 py-5 text-sm font-black text-blue-500 uppercase tracking-[0.2em]">Date</th>
-              <th className="px-6 py-5 text-sm font-black text-blue-500 uppercase tracking-[0.2em]">Rating</th>
-              <th className="px-6 py-5 text-sm font-black text-blue-500 uppercase tracking-[0.2em] text-right">Actions</th>
+              <th className="px-6 py-5 text-sm font-black text-primary uppercase tracking-[0.2em]">Client Name</th>
+              <th className="px-6 py-5 text-sm font-black text-primary uppercase tracking-[0.2em]">Date</th>
+              <th className="px-6 py-5 text-sm font-black text-primary uppercase tracking-[0.2em]">Rating</th>
+              <th className="px-6 py-5 text-sm font-black text-primary uppercase tracking-[0.2em] text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
@@ -54,7 +54,7 @@ const ReviewsPage = () => {
                 </td>
                 <td className="px-6 py-4 text-right">
                   <div className="flex justify-end gap-3">
-                    <button className="p-2 hover:text-blue-400 transition-colors bg-white/5 rounded-sm">
+                    <button className="p-2 hover:text-primary transition-colors bg-white/5 rounded-sm">
                       <FaEdit size={14} />
                     </button>
                     <button className="p-2 hover:text-red-500 transition-colors bg-white/5 rounded-sm">

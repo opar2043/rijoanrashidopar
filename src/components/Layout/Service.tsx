@@ -25,7 +25,7 @@ const ServiceCard = ({ icon: Icon, title, desc, features, delay }: {
     className="glass-card p-10 flex flex-col h-full group hover:border-primary/50 transition-all duration-300"
   >
     <div className="flex items-center gap-4 mb-6">
-      <div className="w-14 h-14 rounded-2xl glass border border-white/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-500">
+      <div className="w-14 h-14 rounded-2xl glass border border-white/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-500">
         <Icon size={28} />
       </div>
       <h4 className="text-xl font-black text-white tracking-wide uppercase">{title}</h4>
@@ -44,7 +44,7 @@ const ServiceCard = ({ icon: Icon, title, desc, features, delay }: {
       ))}
     </ul>
 
-    <button className="w-full py-4 rounded-xl border border-primary/40 text-white text-xs font-black uppercase tracking-[2px] hover:bg-primary hover:text-white hover:border-primary transition-all duration-300 shadow-md shadow-primary/2">
+    <button className="w-full py-4 rounded-xl border border-primary/40 text-white text-xs font-black uppercase tracking-[2px] hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all duration-300 shadow-md shadow-primary/2">
       Get {title} Service
     </button>
   </motion.div>

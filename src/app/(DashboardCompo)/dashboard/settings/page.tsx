@@ -1,20 +1,8 @@
 import UsersTable from "@/components/Dashboard/UsersTable";
 import ResumeSetting from "@/components/Dashboard/ResumeSetting";
 import SocialSetting from "@/components/Dashboard/SocialSetting";
-import { userApi } from "@/service/user";
-import { FaUsers } from "react-icons/fa";
 
-export const dynamic = "force-dynamic";
-
-const SettingsPage = async () => {
-  let users: any[] = [];
-  try {
-    const res = await userApi.getAllUsers();
-    users = Array.isArray(res) ? res : (Array.isArray((res as any)?.data) ? (res as any).data : []);
-  } catch (error) {
-    console.error("Failed to load users:", error);
-  }
-
+const SettingsPage = () => {
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
@@ -25,12 +13,6 @@ const SettingsPage = async () => {
           <p className="text-secondary text-[10px] md:text-sm font-black uppercase tracking-[0.2em] mt-1 opacity-70">
             All registered platform users
           </p>
-        </div>
-        <div className="flex items-center gap-3 bg-primary/10 border border-primary/30 px-4 py-2 rounded-sm">
-          <FaUsers className="text-primary" />
-          <span className="text-xs font-black text-white uppercase tracking-widest tabular-nums">
-            {users.length} {users.length === 1 ? "User" : "Users"}
-          </span>
         </div>
       </div>
 
@@ -44,7 +26,7 @@ const SettingsPage = async () => {
             Users
           </h2>
         </div>
-        <UsersTable users={users} />
+        <UsersTable />
       </div>
     </div>
   );

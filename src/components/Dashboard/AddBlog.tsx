@@ -81,9 +81,9 @@ const AddBlog = () => {
 
   return (
     <div className="w-full max-w-2xl mx-auto">
-      <div className="mb-12 border-l-4 border-blue-600 pl-6">
+      <div className="mb-12 border-l-4 border-primary pl-6">
         <h1 className="text-4xl font-bold text-white uppercase tracking-tight">
-          Blog <span className="text-blue-500">Publishing</span>
+          Blog <span className="text-primary">Publishing</span>
         </h1>
         <p className="text-secondary text-xs font-bold uppercase tracking-[0.2em] mt-2 opacity-70">
           Draft and deploy technical articles
@@ -93,25 +93,25 @@ const AddBlog = () => {
       <form onSubmit={handleSubmit} className="space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-3 ">
-            <label className="text-sm font-black uppercase tracking-[0.15em] text-blue-500 ml-1">
+            <label className="text-sm font-black uppercase tracking-[0.15em] text-primary ml-1">
               Article Headline
             </label>
             <div className="relative group">
               <input
                 type="text"
                 placeholder="The Future of Web Architecture"
-                className="w-full bg-[#0A0A0A] border border-white/5 rounded-sm px-6 py-4 text-white placeholder:text-secondary/30 focus:outline-none focus:border-blue-600/50 transition-all duration-300 text-sm"
+                className="w-full bg-elevated border border-white/5 rounded-sm px-6 py-4 text-white placeholder:text-secondary/30 focus:outline-none focus:border-primary/50 transition-all duration-300 text-sm"
                 value={blogData.title}
                 onChange={(e) =>
                   setBlogData({ ...blogData, title: e.target.value })
                 }
               />
-              <FaHeading className="absolute right-6 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary/20 group-focus-within:text-blue-600 transition-colors" />
+              <FaHeading className="absolute right-6 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary/20 group-focus-within:text-primary transition-colors" />
             </div>
           </div>
 
           <div className="space-y-3">
-            <label className="text-sm font-black uppercase tracking-[0.15em] text-blue-500 ml-1">
+            <label className="text-sm font-black uppercase tracking-[0.15em] text-primary ml-1">
               Cover Image
             </label>
             <div className="relative group">
@@ -125,7 +125,7 @@ const AddBlog = () => {
               />
               <label
                 htmlFor="blog-image-upload"
-                className={`w-full bg-[#0A0A0A] border border-white/5 rounded-sm px-6 py-4 text-secondary/40 flex items-center justify-between cursor-pointer hover:border-blue-600/50 transition-all duration-300 text-sm ${
+                className={`w-full bg-elevated border border-white/5 rounded-sm px-6 py-4 text-secondary/40 flex items-center justify-between cursor-pointer hover:border-primary/50 transition-all duration-300 text-sm ${
                   isUploading ? "opacity-50 cursor-not-allowed" : ""
                 }`}
               >
@@ -140,7 +140,7 @@ const AddBlog = () => {
                   className={`w-4 h-4 transition-colors ${
                     blogData.image
                       ? "text-green-500"
-                      : "text-secondary/20 group-focus-within:text-blue-600"
+                      : "text-secondary/20 group-focus-within:text-primary"
                   }`}
                 />
               </label>
@@ -166,20 +166,20 @@ const AddBlog = () => {
 
         {/* Description */}
         <div className="space-y-3">
-          <label className="text-sm font-black uppercase tracking-[0.15em] text-blue-500 ml-1">
+          <label className="text-sm font-black uppercase tracking-[0.15em] text-primary ml-1">
             Article Body / Abstract
           </label>
           <div className="relative group">
             <textarea
               rows={8}
               placeholder="Content breakdown..."
-              className="w-full bg-[#0A0A0A] border border-white/5 rounded-sm px-6 py-5 text-white placeholder:text-secondary/30 focus:outline-none focus:border-blue-600/50 transition-all duration-300 resize-none text-sm leading-relaxed"
+              className="w-full bg-elevated border border-white/5 rounded-sm px-6 py-5 text-white placeholder:text-secondary/30 focus:outline-none focus:border-primary/50 transition-all duration-300 resize-none text-sm leading-relaxed"
               value={blogData.description}
               onChange={(e) =>
                 setBlogData({ ...blogData, description: e.target.value })
               }
             />
-            <FaAlignLeft className="absolute right-6 top-6 w-4 h-4 text-secondary/20 group-focus-within:text-blue-600 transition-colors" />
+            <FaAlignLeft className="absolute right-6 top-6 w-4 h-4 text-secondary/20 group-focus-within:text-primary transition-colors" />
           </div>
         </div>
 
@@ -187,7 +187,7 @@ const AddBlog = () => {
         <div className="pt-10 border-t border-white/5">
           <button
             type="submit"
-            className="w-full bg-blue-700 hover:bg-blue-600 text-white py-6 rounded-sm font-black uppercase tracking-[0.5em] text-xs transition-all duration-500 shadow-xl shadow-blue-900/10 active:scale-[0.99] border border-blue-500"
+            className="w-full bg-primary hover:bg-primary-hover text-primary-foreground py-6 rounded-sm font-black uppercase tracking-[0.5em] text-xs transition-all duration-500 shadow-xl shadow-primary/10 active:scale-[0.99] border border-primary hover:text-primary-foreground"
           >
             EXECUTE ARTICLE DEPLOYMENT
           </button>

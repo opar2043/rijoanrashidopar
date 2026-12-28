@@ -48,11 +48,11 @@ const BlogGallery = ({ blogs, defaultView = "grid" }: BlogGalleryProps) => {
     return (
         <div className="space-y-10">
             {/* View switcher */}
-            <div className="flex items-center justify-end gap-3">
-                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/30 hidden sm:inline">
-                    View
+            <div className="flex items-center justify-between gap-3">
+                <span className="text-sm text-faint">
+                    {blogs.length} {blogs.length === 1 ? "article" : "articles"}
                 </span>
-                <div className="flex items-center gap-1 p-1 border border-white/10 bg-white/[0.02] rounded-sm">
+                <div className="flex items-center gap-1 rounded-full border border-border bg-elevated p-1">
                     {toggle.map(({ mode, label, icon: Icon }) => {
                         const isActive = view === mode
                         return (
@@ -62,21 +62,23 @@ const BlogGallery = ({ blogs, defaultView = "grid" }: BlogGalleryProps) => {
                                 onClick={() => handleViewChange(mode)}
                                 aria-pressed={isActive}
                                 title={`${label} view`}
-                                className={`px-4 py-2 rounded-sm text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-2 transition-all duration-300 ${
-                                    isActive
-                                        ? "bg-primary text-white shadow-lg shadow-primary/20"
-                                        : "text-secondary hover:text-white"
+                                className={`relative flex h-9 items-center gap-2 rounded-full px-4 text-sm transition-colors duration-300 ${
+                                    isActive ? "text-primary-foreground" : "text-muted-text hover:text-text"
                                 }`}
                             >
-                                <Icon className="text-[11px]" />
-                                <span className="hidden sm:inline">{label}</span>
+                                {isActive && (
+                                    <motion.span
+                                        layoutId="blog-view"
+                                        transition={{ type: "spring", stiffness: 400, damping: 34 }}
+                                        className="absolute inset-0 rounded-full bg-primary"
+                                    />
+                                )}
+                                <Icon className="relative text-[11px]" />
+                                <span className="relative hidden sm:inline">{label}</span>
                             </button>
                         )
                     })}
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/30">
-                    {blogs.length} {blogs.length === 1 ? "story" : "stories"}
-                </span>
             </div>
 
             {/* Cards */}
@@ -89,13 +91,13 @@ const BlogGallery = ({ blogs, defaultView = "grid" }: BlogGalleryProps) => {
                     transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                     className={
                         view === "grid"
-                            ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-                            : "grid grid-cols-1 gap-8"
+                            ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                            : "grid grid-cols-1 gap-6"
                     }
                 >
                     {blogs.map((blog: BLOGS, index: number) => (
                         <BlogCard
-                            key={blog.id || (blog as any)._id}
+                            key={blog.id || (blog as BLOGS & { _id?: string })._id}
                             blog={blog}
                             variant={view}
                             index={index}

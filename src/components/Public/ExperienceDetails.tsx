@@ -44,7 +44,7 @@ const ExperienceDetails = ({ experience }: ExperienceDetailsProps) => {
                                 <ul className="space-y-2.5">
                                     {responsibilities.map((item, index) => (
                                         <li key={index} className="flex items-start gap-3">
-                                            <span className="mt-[10px] w-1.5 h-1.5 rounded-full bg-primary shrink-0 shadow-[0_0_8px_rgba(253,49,107,0.6)]" />
+                                            <span className="mt-[10px] w-1.5 h-1.5 rounded-full bg-primary shrink-0 shadow-[0_0_8px_rgba(198,244,50,0.6)]" />
                                             <span className="text-secondary leading-relaxed group-hover:text-white/70 transition-colors">
                                                 {item}
                                             </span>
@@ -61,7 +61,7 @@ const ExperienceDetails = ({ experience }: ExperienceDetailsProps) => {
                                             href={normalizeUrl(link.url)}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="group/link inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 hover:bg-primary hover:border-primary text-white rounded-full text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-300"
+                                            className="group/link inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 hover:bg-primary hover:border-primary text-white rounded-full text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-300 hover:text-primary-foreground"
                                         >
                                             {link.name}
                                             <FaExternalLinkAlt size={9} className="opacity-60 group-hover/link:opacity-100" />

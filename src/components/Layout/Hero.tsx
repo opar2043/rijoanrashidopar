@@ -1,15 +1,29 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import { useState, useEffect } from "react";
+import { FaArrowRight, FaDownload } from "react-icons/fa";
 import api from "@/service/api";
 import { socialApi, type SOCIALS } from "@/service/socials";
 import { buildSocialLinks } from "@/lib/socialLinks";
+import HeroArcGlow from "@/components/effects/HeroArcGlow";
+import SparkleDots from "@/components/effects/SparkleDots";
+import { EASE_OUT_EXPO, WordReveal } from "@/components/motion/Reveal";
+
+const ROLES = ["Software Engineer", "Fullstack Developer", "Next.js Engineer", "Backend Architect", "WordPress Expert"];
+
+const enter = (delay: number) => ({
+  initial: { opacity: 0, y: 16, filter: "blur(6px)" },
+  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+  transition: { duration: 0.7, delay, ease: EASE_OUT_EXPO },
+});
 
 const Hero = () => {
   const [resumeLink, setResumeLink] = useState("https://drive.google.com/file/d/1bBt8VAFo4UdpLsObbIj9BSVlN-T4WXRC/view");
   const [socials, setSocials] = useState<SOCIALS>({});
+  const [role, setRole] = useState(0);
   const socialLinks = buildSocialLinks(socials);
 
   useEffect(() => {
@@ -27,124 +41,138 @@ const Hero = () => {
       .catch((err) => console.error("Error fetching resume link:", err));
   }, []);
 
-  return (
-    <section className="relative px-4 min-h-[90vh] flex flex-col md:flex-row items-center justify-center bg-transparent py-16 space-y-16 w-full max-w-7xl mx-auto md:w-11/12">
-      {/* Decorative Background Elements - Subtle Primary Glow */}
-      <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-primary/[0.03] rounded-full blur-[120px]" />
-      <div className="absolute bottom-[-10%] left-[-10%] w-[400px] h-[400px] bg-primary/[0.02] rounded-full blur-[100px]" />
+  useEffect(() => {
+    const id = setInterval(() => setRole((r) => (r + 1) % ROLES.length), 2600);
+    return () => clearInterval(id);
+  }, []);
 
-      <div className="max-w-7xl w-full mx-auto flex flex-col md:flex-row items-center justify-between gap-16 z-10">
-        
-        {/* Left Side: Text Content */}
-        <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="flex-1 space-y-8 order-2 md:order-1"
-        >
-          <div className="space-y-4">
-            <motion.span
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="inline-block text-primary text-sm md:text-base font-semibold tracking-[4px] uppercase"
-            >
-              Welcome to my world
-            </motion.span>
-            
-            <h1 className="text-3xl md:text-4xl lg:text-6xl font-bold text-white leading-[1.1] tracking-tight">
-              Hello, I'm <br />
-              <span className="text-primary">Rijoan Rashid Opar</span>
+  return (
+    <section className="relative isolate w-full min-h-[90vh] px-4 sm:px-6 lg:px-8 py-16 flex items-center">
+      <HeroArcGlow />
+      <SparkleDots />
+
+      <div className="max-w-[1200px] w-full mx-auto flex flex-col md:flex-row items-center justify-between gap-14 lg:gap-20">
+        {/* Left: text */}
+        <div className="flex-1 space-y-8 order-2 md:order-1">
+          <motion.div {...enter(0.05)}>
+            <span className="inline-flex items-center gap-2.5 rounded-full border border-border bg-soft/70 px-3.5 py-1.5 text-xs font-medium text-muted-text backdrop-blur">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-primary animate-ping-soft" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+              </span>
+              Available for new projects
+            </span>
+          </motion.div>
+
+          <div className="space-y-5">
+            <h1 className="text-[clamp(2.25rem,4.6vw,4rem)] font-light leading-[1.12] tracking-[-0.025em] text-text">
+              <WordReveal text="Hello, I'm" focus="Rijoan Rashid Opar" delay={0.15} animateOnMount />
             </h1>
 
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="flex items-center gap-3 text-2xl md:text-3xl font-bold text-gray-200"
-            >
+            <motion.div {...enter(0.55)} className="flex items-center gap-3 text-xl md:text-2xl font-light text-muted-text">
               <span>a</span>
-              <span className="text-white relative">
-                Fullstack Developer
-                <span className="absolute bottom-0 left-0 w-full h-[2px] bg-primary" />
+              <span className="relative inline-grid h-[1.4em] overflow-hidden text-text">
+                {/* Invisible longest role reserves the width, so no role is clipped. */}
+                <span aria-hidden className="invisible whitespace-nowrap font-normal">
+                  {ROLES.reduce((a, b) => (b.length > a.length ? b : a))}
+                </span>
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={ROLES[role]}
+                    initial={{ y: "100%", opacity: 0 }}
+                    animate={{ y: "0%", opacity: 1 }}
+                    exit={{ y: "-100%", opacity: 0 }}
+                    transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+                    className="absolute left-0 whitespace-nowrap font-normal"
+                  >
+                    {ROLES[role]}
+                  </motion.span>
+                </AnimatePresence>
               </span>
             </motion.div>
           </div>
 
-          <p className="text-sm md:text-xl leading-relaxed max-w-2xl font-medium">
-I'm a passionate Fullstack Developer with strong expertise in both frontend and backend development, specializing in React, Next.js, Node.js, Express.js, and modern web technologies. I enjoy building scalable, user-friendly, and visually appealing applications that deliver seamless digital experiences. Alongside my technical skills, I value communication, teamwork, and continuous learning. As a dedicated CSE student, I constantly improve my knowledge and stay updated with the latest industry trends to grow as a professional software developer.
+          <motion.p {...enter(0.7)} className="text-[15px] md:text-[17px] leading-relaxed max-w-2xl text-muted-text">
+            I&apos;m a passionate Fullstack Developer with strong expertise in both frontend and backend development, specializing in React, Next.js, Node.js, Express.js, and modern web technologies. I enjoy building scalable, user-friendly, and visually appealing applications that deliver seamless digital experiences. Alongside my technical skills, I value communication, teamwork, and continuous learning. As a dedicated CSE student, I constantly improve my knowledge and stay updated with the latest industry trends to grow as a professional software developer.
+          </motion.p>
 
-          </p>
+          <motion.div {...enter(0.85)} className="flex flex-wrap items-center gap-3">
+            <a href={resumeLink} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              <FaDownload size={13} /> Download CV
+            </a>
+            <Link href="/projects" prefetch={false} className="btn-ghost group">
+              View projects
+              <FaArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          </motion.div>
 
-          <div className="flex flex-col xl:flex-row gap-12 pt-8">
-            {/* Social Links Section */}
-            <div className="space-y-6">
-              <h3 className="text-xs uppercase tracking-[3px] text-secondary font-bold ">Find me in</h3>
-              <div className="flex gap-5">
-                {socialLinks.map((social) => (
+          {socialLinks.length > 0 && (
+            <motion.div {...enter(1)} className="flex items-center gap-4 pt-2">
+              <span className="text-xs text-faint">Find me on</span>
+              <span className="h-px w-8 bg-border-strong" />
+              <div className="flex gap-2.5">
+                {socialLinks.map((social, i) => (
                   <motion.a
                     key={social.key}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    whileHover={{ y: -8, backgroundColor: "var(--primary)", color: "#fff" }}
-                    className="w-14 h-14 glass-card flex items-center justify-center text-secondary transition-all duration-300 rounded-md"
+                    aria-label={social.key}
+                    initial={{ opacity: 0, scale: 0.6 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 1.05 + i * 0.06, duration: 0.4, ease: EASE_OUT_EXPO }}
+                    whileHover={{ y: -3 }}
+                    className="w-11 h-11 rounded-lg border border-border bg-soft flex items-center justify-center text-muted-text hover:text-primary hover:border-primary/40 transition-colors duration-300"
                   >
-                    <social.Icon size={24} />
+                    <social.Icon size={18} />
                   </motion.a>
                 ))}
               </div>
-            </div>
+            </motion.div>
+          )}
+        </div>
 
-            {/* Resume Button Section */}
-            <div className="space-y-6">
-              <h3 className="text-xs uppercase tracking-[3px] text-secondary font-bold">My Resume</h3>
-              <motion.a
-                href={resumeLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="h-14 rounded-md px-6 glass-card flex items-center justify-center text-white/90 font-bold uppercase tracking-[2px] text-xs transition-all duration-300 border border-primary/20 hover:border-primary hover:bg-primary/5 active:bg-primary text-center"
-              >
-                Download CV
-              </motion.a>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Right Side: Image Section */}
+        {/* Right: portrait */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1, ease: "easeOut" }}
-          className="flex-1 relative flex justify-center items-center order-1 md:order-2"
+          initial={{ opacity: 0, scale: 0.94, filter: "blur(10px)" }}
+          animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+          transition={{ duration: 1, delay: 0.2, ease: EASE_OUT_EXPO }}
+          className="flex-1 flex justify-center items-center order-1 md:order-2"
         >
+          <div className="animate-float">
           <div className="relative group">
-            {/* Main Image Frame with Glassmorphism effect */}
-            <div className="relative w-[300px] h-[350px] md:w-[450px] md:h-[500px] glass-card overflow-hidden border border-white/10 flex items-center justify-center p-4">
-              
-              <div className="relative w-full h-full rounded-xl overflow-hidden">
-                <Image 
-                  src={'https://i.ibb.co.com/0RRRHY6p/opar2.jpg'}
-                  alt="Hero Image"
-                  fill
-                  className="object-cover"
-                />
+            {/* Frame with a lime light travelling around its border */}
+            <div className="relative rounded-[20px] p-px overflow-hidden">
+              <div className="absolute left-1/2 top-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2">
+                <div className="h-full w-full animate-spin [animation-duration:7s] bg-[conic-gradient(from_0deg,transparent_0%,rgba(198,244,50,0.85)_10%,transparent_24%,transparent_100%)]" />
               </div>
-
-              {/* Hover Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="relative w-[300px] h-[350px] md:w-[420px] md:h-[480px] rounded-[19px] bg-elevated p-3 overflow-hidden">
+              <div className="relative w-full h-full rounded-xl overflow-hidden">
+                <Image
+                  src={"https://i.ibb.co.com/0RRRHY6p/opar2.jpg"}
+                  alt="Rijoan Rashid Opar"
+                  fill
+                  priority
+                  sizes="(min-width: 768px) 420px, 300px"
+                  className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-transparent" />
+              </div>
+            </div>
             </div>
 
-            {/* Decorative Elements */}
-            <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-primary/20 rounded-full blur-3xl -z-10" />
-            <div className="absolute -top-6 -left-6 w-32 h-32 bg-blue-500/20 rounded-full blur-3xl -z-10" />
+            {/* Floating stat chip */}
+            <div
+              className="absolute -bottom-5 -left-5 md:-left-8 rounded-xl border border-border-strong bg-elevated/90 backdrop-blur px-4 py-3 shadow-2xl"
+            >
+              <p className="text-[11px] text-faint">Stack</p>
+              <p className="text-sm font-medium text-text">
+                MERN · <span className="text-primary">Next.js</span>
+              </p>
+            </div>
+          </div>
           </div>
         </motion.div>
-
       </div>
     </section>
   );

@@ -24,8 +24,9 @@ const AuthGuard = ({ children }: { children: React.ReactNode }) => {
 
       if (!loading && user) {
         try {
-          const users = await userApi.getAllUsers();
-          const isAdmin = users.find((u) => u.email === user.email)?.role === "admin";
+          // AuthProvider usually has the role already; otherwise ask the server.
+          const role = user.role ?? (await userApi.getMe(user.email))?.role;
+          const isAdmin = role === "admin";
 
           if (mounted) {
             setIsAdmin(isAdmin);
